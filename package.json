@@ -1,0 +1,12 @@
+{
+  "name": "orion-clinic-frontend",
+  "private": true,
+  "description": "Build pipeline CSS Tailwind lokal untuk produksi Orion Clinic",
+  "scripts": {
+    "build:css": "tailwindcss -i ./resources/css/tailwind.input.css -o ./public/assets/css/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./resources/css/tailwind.input.css -o ./public/assets/css/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

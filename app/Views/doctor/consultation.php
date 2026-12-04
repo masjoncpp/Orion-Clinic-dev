@@ -1,179 +1,189 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
-<div id="consultation-screen" class="flex flex-col h-full w-full bg-[#f5f1ec] flex-1 relative">
-            <div class="flex-1 overflow-auto pb-20">
-                <div class="bg-[#ffffff] px-6 py-4 border-b border-[#d3cec6] flex items-center sticky top-0 z-10">
-                    <button onclick="window.location.href='<?= base_url('doctor') ?>'" class="p-2 -ml-2 rounded-full hover:bg-[#f5f1ec] transition-all mr-2 md:hidden">
-                        <svg class="w-6 h-6 text-[#626260]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
-                    </button>
-                    <h1 class="text-xl font-bold text-[#111111]">Jadwal Konsultasi</h1>
+<div id="consultation-screen" class="flex flex-col h-full w-full bg-[#F5F1EC] flex-1 relative fade-in">
+    <div class="flex-1 overflow-y-auto pb-24 md:pb-8">
+        <header class="bg-[#FFFFFF] px-4 sm:px-6 py-3.5 border-b border-[#D3CEC6] flex items-center sticky top-0 z-10">
+            <a href="<?= base_url('doctor') ?>" aria-label="Kembali ke Dashboard"
+                class="w-11 h-11 -ml-1.5 rounded-[14px] hover:bg-[#F5F1EC] transition-colors mr-2 flex items-center justify-center md:hidden">
+                <svg class="w-5 h-5 text-[#4A4A48]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <h1 class="text-base sm:text-xl font-extrabold text-[#111111]">Jadwal Konsultasi</h1>
+        </header>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-7">
+            <!-- Pending Section -->
+            <?php if (!empty($pending_appointments)): ?>
+            <section aria-labelledby="pending-heading">
+                <h2 id="pending-heading" class="font-extrabold text-[#111111] text-base mb-3.5 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 bg-amber-500 rounded-full" aria-hidden="true"></span>
+                    Permintaan Konsultasi Baru (<?= count($pending_appointments) ?>)
+                </h2>
+                <div class="space-y-3.5">
+                    <?php foreach ($pending_appointments as $apt): ?>
+                        <article class="bg-[#FFFFFF] rounded-[20px] p-4 sm:p-5 border border-amber-200 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+                            <div class="flex items-start sm:items-center min-w-0">
+                                <div class="w-12 h-12 bg-amber-50 text-amber-800 rounded-[16px] flex items-center justify-center mr-3.5 font-extrabold flex-shrink-0">
+                                    <?= esc(mb_strtoupper(mb_substr($apt['patient_name'], 0, 1))) ?>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-[#111111] text-sm sm:text-base"><?= esc($apt['patient_name']) ?></h3>
+                                    <p class="text-xs sm:text-sm text-[#4A4A48] mt-1 break-words"><strong class="text-[#111111]">Keluhan:</strong> <?= esc($apt['reason']) ?></p>
+                                    <p class="font-mono-data text-xs text-[#5C5B57] mt-1"><?= format_tanggal_id($apt['appointment_date']) ?> &bull; <?= format_waktu_wib($apt['time_slot']) ?></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5 flex-shrink-0">
+                                <form action="<?= base_url('doctor/reject_appointment') ?>" method="POST" class="form-reject">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="appointment_id" value="<?= (int) $apt['id'] ?>">
+                                    <button type="button" data-patient="<?= esc($apt['patient_name']) ?>"
+                                        class="btn-reject min-h-[42px] bg-red-50 text-[#B91C1C] border border-red-200 text-xs sm:text-sm px-4 py-2 rounded-[12px] font-bold hover:bg-red-100 transition-colors">
+                                        Tolak
+                                    </button>
+                                </form>
+                                <form action="<?= base_url('doctor/accept_appointment') ?>" method="POST">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="appointment_id" value="<?= (int) $apt['id'] ?>">
+                                    <button type="submit" class="min-h-[42px] bg-[#003E7E] text-[#FFFFFF] text-xs sm:text-sm px-5 py-2 rounded-[12px] font-bold hover:bg-[#002855] transition-colors">
+                                        Terima
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
                 </div>
-                <!-- Appointments Lists -->
-                <div class="px-6 py-6 space-y-8">
-                    <!-- Pending Section -->
-                    <?php if (!empty($pending_appointments)): ?>
-                    <div>
-                        <h3 class="font-bold text-[#111111] mb-4 flex items-center">
-                            <span class="w-2 h-2 bg-yellow-500 rounded-full mr-2 animate-pulse"></span>
-                            Permintaan Konsultasi Baru
-                        </h3>
-                        <div class="space-y-4">
-                            <?php foreach ($pending_appointments as $apt): ?>
-                                <div class="bg-[#ffffff] rounded-[24px] p-4 border border-yellow-200 flex flex-col md:flex-row md:items-center justify-between shadow-sm">
-                                    <div class="flex items-center mb-3 md:mb-0">
-                                        <div class="w-14 h-14 bg-yellow-50 rounded-[24px] flex items-center justify-center mr-4 text-yellow-700 font-bold">
-                                            <?= substr($apt['patient_name'], 0, 1) ?>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-semibold text-[#111111]"><?= esc($apt['patient_name']) ?></h4>
-                                            <p class="text-sm text-[#626260] mt-1 break-words"><span class="font-medium">Keluhan:</span> <?= esc($apt['reason']) ?></p>
-                                            <p class="text-xs text-[#7b7b78] mt-1"><?= date('d M Y', strtotime($apt['appointment_date'])) ?> • <?= date('H:i', strtotime($apt['time_slot'])) ?> WIB</p>
-                                        </div>
+            </section>
+            <?php endif; ?>
+
+            <!-- Active / Today Section -->
+            <section aria-labelledby="today-heading">
+                <h2 id="today-heading" class="font-extrabold text-[#111111] text-base mb-3.5 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 bg-[#003E7E] rounded-full" aria-hidden="true"></span>
+                    Jadwal Aktif &amp; Hari Ini
+                </h2>
+                <?php if (empty($today_appointments)): ?>
+                    <div class="bg-[#FFFFFF] rounded-[20px] p-6 text-center border border-dashed border-[#D3CEC6]">
+                        <p class="text-[#5C5B57] text-sm">Tidak ada jadwal aktif hari ini.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="space-y-3.5">
+                        <?php foreach ($today_appointments as $apt):
+                            $meta = appointment_status_meta($apt['status'] ?? '');
+                        ?>
+                            <article class="bg-[#FFFFFF] rounded-[20px] p-4 sm:p-5 border border-[#E7E2DA] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 card-hover">
+                                <div class="flex items-start sm:items-center min-w-0">
+                                    <div class="w-12 h-12 bg-[#EDF4FC] text-[#003E7E] rounded-[16px] flex items-center justify-center mr-3.5 font-extrabold flex-shrink-0">
+                                        <?= esc(mb_strtoupper(mb_substr($apt['patient_name'], 0, 1))) ?>
                                     </div>
-                                    <div class="flex items-center space-x-2">
-                                        <form action="<?= base_url('doctor/reject_appointment') ?>" method="POST" class="form-reject">
-                                            <input type="hidden" name="appointment_id" value="<?= $apt['id'] ?>">
-                                            <button type="button" class="btn-reject bg-red-50 text-red-600 text-sm px-4 py-2 rounded-[12px] font-semibold hover:bg-red-100 transition">Tolak</button>
-                                        </form>
-                                        <form action="<?= base_url('doctor/accept_appointment') ?>" method="POST">
-                                            <input type="hidden" name="appointment_id" value="<?= $apt['id'] ?>">
-                                            <button type="submit" class="bg-[#003E7E] text-[#ffffff] text-sm px-5 py-2 rounded-[12px] font-semibold hover:bg-[#002855] transition">Terima</button>
-                                        </form>
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h3 class="font-bold text-[#111111] text-sm sm:text-base"><?= esc($apt['patient_name']) ?></h3>
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full <?= $meta['class'] ?>">
+                                                <span class="w-1.5 h-1.5 rounded-full <?= $meta['dot'] ?>" aria-hidden="true"></span>
+                                                <?= esc($meta['label']) ?>
+                                            </span>
+                                        </div>
+                                        <p class="text-xs sm:text-sm text-[#4A4A48] mt-1"><?= esc($apt['reason']) ?></p>
+                                        <p class="font-mono-data text-xs text-[#5C5B57] mt-1"><?= format_tanggal_id($apt['appointment_date']) ?> &bull; <?= format_waktu_wib($apt['time_slot']) ?></p>
                                     </div>
                                 </div>
-                            <?php endforeach; ?>
-                        </div>
+                                <?php if ($apt['status'] === 'confirmed'): ?>
+                                    <a href="<?= base_url('doctor/chat?id=' . (int) $apt['id']) ?>"
+                                        class="inline-flex items-center justify-center min-h-[44px] bg-[#003E7E] text-[#FFFFFF] text-sm px-5 py-2.5 rounded-[12px] font-bold hover:bg-[#002855] transition-colors flex-shrink-0">
+                                        Masuk Chat
+                                    </a>
+                                <?php endif; ?>
+                            </article>
+                        <?php endforeach; ?>
                     </div>
-                    <?php endif; ?>
+                <?php endif; ?>
+            </section>
 
-                    <!-- Today's Section -->
-                    <div>
-                        <h3 class="font-bold text-[#111111] mb-4 flex items-center">
-                            <span class="w-2 h-2 bg-[#003E7E] rounded-full mr-2"></span>
-                            Hari Ini
-                        </h3>
-                        <?php if (empty($today_appointments)): ?>
-                            <div class="bg-[#ffffff] rounded-[24px] p-6 text-center border border-dashed border-gray-300">
-                                <p class="text-[#7b7b78] text-sm">Tidak ada jadwal hari ini.</p>
-                            </div>
-                        <?php else: ?>
-                            <div class="space-y-4">
-                                <?php foreach ($today_appointments as $apt): ?>
-                                    <div class="bg-[#ffffff] rounded-[24px] p-4  border border-[#d3cec6] flex items-center justify-between card-hover">
-                                        <div class="flex items-center">
-                                            <div class="w-14 h-14 bg-[#ebe7e1] rounded-[24px] flex items-center justify-center mr-4 text-[#111111] font-bold">
-                                                <?= substr($apt['patient_name'], 0, 1) ?>
-                                            </div>
-                                            <div>
-                                                <h4 class="font-semibold text-[#111111]"><?= esc($apt['patient_name']) ?></h4>
-                                                <p class="text-sm text-[#626260] mt-1"><?= esc($apt['reason']) ?></p>
-                                                <p class="text-xs text-[#7b7b78] mt-1">Status: <?= ucfirst($apt['status']) ?></p>
-                                            </div>
-                                        </div>
-                                        <div class="flex flex-col items-end">
-                                            <span class="bg-[#ebe7e1] text-[#111111] text-xs px-3 py-1 rounded-full font-medium mb-2"><?= date('H:i', strtotime($apt['time_slot'])) ?> WIB</span>
-                                            <?php if ($apt['status'] == 'confirmed'): ?>
-                                                <button onclick="window.location.href='<?= base_url('doctor/chat?id=' . $apt['id']) ?>'" class="bg-[#003E7E] text-[#ffffff] text-sm px-5 py-2 rounded-[12px] font-semibold hover:bg-[#002855] transition">Masuk Chat</button>
-                                            <?php endif; ?>
-                                        </div>
+            <!-- Upcoming Section -->
+            <section aria-labelledby="upcoming-sec-heading">
+                <h2 id="upcoming-sec-heading" class="font-extrabold text-[#111111] text-base mb-3.5 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 bg-[#1BA098] rounded-full" aria-hidden="true"></span>
+                    Jadwal Mendatang
+                </h2>
+                <?php if (empty($upcoming_appointments)): ?>
+                    <div class="bg-[#FFFFFF] rounded-[20px] p-6 text-center border border-dashed border-[#D3CEC6]">
+                        <p class="text-[#5C5B57] text-sm">Tidak ada jadwal mendatang.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="space-y-3">
+                        <?php foreach ($upcoming_appointments as $apt):
+                            $meta = appointment_status_meta($apt['status'] ?? '');
+                        ?>
+                            <article class="bg-[#FFFFFF] rounded-[20px] p-4 border border-[#E7E2DA] flex items-center justify-between gap-3">
+                                <div class="flex items-center min-w-0">
+                                    <div class="w-11 h-11 bg-[#E8F7F6] text-[#0E6F69] rounded-[14px] flex items-center justify-center mr-3 font-extrabold flex-shrink-0">
+                                        <?= esc(mb_strtoupper(mb_substr($apt['patient_name'], 0, 1))) ?>
                                     </div>
-                                <?php endforeach; ?>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-
-                    <!-- Upcoming Section -->
-                    <div>
-                        <h3 class="font-bold text-[#111111] mb-4 flex items-center">
-                            <span class="w-2 h-2 bg-purple-600 rounded-full mr-2"></span>
-                            Mendatang
-                        </h3>
-                        <?php if (empty($upcoming_appointments)): ?>
-                            <div class="bg-[#ffffff] rounded-[24px] p-6 text-center border border-dashed border-gray-300">
-                                <p class="text-[#7b7b78] text-sm">Tidak ada jadwal mendatang.</p>
-                            </div>
-                        <?php else: ?>
-                            <div class="space-y-4">
-                                <?php foreach ($upcoming_appointments as $apt): ?>
-                                    <div class="bg-[#ffffff] rounded-[24px] p-4  border border-[#d3cec6] flex items-center justify-between opacity-80">
-                                        <div class="flex items-center">
-                                            <div class="w-14 h-14 bg-purple-50 rounded-[24px] flex items-center justify-center mr-4 text-[#111111] font-bold">
-                                                <?= substr($apt['patient_name'], 0, 1) ?>
-                                            </div>
-                                            <div>
-                                                <h4 class="font-semibold text-[#111111]"><?= esc($apt['patient_name']) ?></h4>
-                                                <p class="text-xs text-[#7b7b78] mt-1"><?= date('d M Y', strtotime($apt['appointment_date'])) ?> • <?= date('H:i', strtotime($apt['time_slot'])) ?> WIB</p>
-                                            </div>
-                                        </div>
-                                        <span class="bg-[#f5f1ec] text-[#626260] text-xs px-3 py-1 rounded-full font-medium italic">Menunggu</span>
+                                    <div class="min-w-0">
+                                        <h3 class="font-bold text-[#111111] text-sm truncate"><?= esc($apt['patient_name']) ?></h3>
+                                        <p class="font-mono-data text-xs text-[#5C5B57] mt-0.5"><?= format_tanggal_id($apt['appointment_date']) ?> &bull; <?= format_waktu_wib($apt['time_slot']) ?></p>
                                     </div>
-                                <?php endforeach; ?>
-                            </div>
-                        <?php endif; ?>
+                                </div>
+                                <span class="text-xs font-bold px-3 py-1 rounded-full flex-shrink-0 <?= $meta['class'] ?>"><?= esc($meta['label']) ?></span>
+                            </article>
+                        <?php endforeach; ?>
                     </div>
+                <?php endif; ?>
+            </section>
 
-                    <!-- Completed Section -->
-                    <div>
-                        <h3 class="font-bold text-[#111111] mb-4 flex items-center">
-                            <span class="w-2 h-2 bg-[#4CAF50] rounded-full mr-2"></span>
-                            Selesai / Riwayat
-                        </h3>
-                        <?php if (empty($completed_appointments)): ?>
-                            <div class="bg-[#ffffff] rounded-[24px] p-6 text-center border border-dashed border-gray-300">
-                                <p class="text-[#7b7b78] text-sm">Belum ada riwayat konsultasi.</p>
-                            </div>
-                        <?php else: ?>
-                            <div class="space-y-4">
-                                <?php foreach ($completed_appointments as $apt): ?>
-                                    <div class="bg-[#ffffff] rounded-[24px] p-4 border border-[#d3cec6] flex items-center justify-between opacity-80 card-hover">
-                                        <div class="flex items-center">
-                                            <div class="w-14 h-14 bg-green-50 rounded-[24px] flex items-center justify-center mr-4 text-[#111111] font-bold">
-                                                <?= substr($apt['patient_name'], 0, 1) ?>
-                                            </div>
-                                            <div>
-                                                <h4 class="font-semibold text-[#111111]"><?= esc($apt['patient_name']) ?></h4>
-                                                <p class="text-xs text-[#7b7b78] mt-1"><?= date('d M Y', strtotime($apt['appointment_date'])) ?> • <?= date('H:i', strtotime($apt['time_slot'])) ?> WIB</p>
-                                            </div>
-                                        </div>
-                                        <button onclick="window.location.href='<?= base_url('doctor/historyDetail?id=' . $apt['id']) ?>'" class="text-sm font-semibold text-blue-600 hover:text-blue-800">Lihat Detail →</button>
+            <!-- Completed Section -->
+            <section aria-labelledby="completed-heading">
+                <h2 id="completed-heading" class="font-extrabold text-[#111111] text-base mb-3.5 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 bg-emerald-600 rounded-full" aria-hidden="true"></span>
+                    Selesai / Riwayat
+                </h2>
+                <?php if (empty($completed_appointments)): ?>
+                    <div class="bg-[#FFFFFF] rounded-[20px] p-6 text-center border border-dashed border-[#D3CEC6]">
+                        <p class="text-[#5C5B57] text-sm">Belum ada riwayat konsultasi selesai.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="space-y-3">
+                        <?php foreach ($completed_appointments as $apt): ?>
+                            <a href="<?= base_url('doctor/historyDetail?id=' . (int) $apt['id']) ?>"
+                                class="bg-[#FFFFFF] rounded-[20px] p-4 border border-[#E7E2DA] flex items-center justify-between gap-3 card-hover">
+                                <div class="flex items-center min-w-0">
+                                    <div class="w-11 h-11 bg-emerald-50 text-emerald-800 rounded-[14px] flex items-center justify-center mr-3 font-extrabold flex-shrink-0">
+                                        <?= esc(mb_strtoupper(mb_substr($apt['patient_name'], 0, 1))) ?>
                                     </div>
-                                <?php endforeach; ?>
-                            </div>
-                        <?php endif; ?>
+                                    <div class="min-w-0">
+                                        <h3 class="font-bold text-[#111111] text-sm truncate"><?= esc($apt['patient_name']) ?></h3>
+                                        <p class="font-mono-data text-xs text-[#5C5B57] mt-0.5"><?= format_tanggal_id($apt['appointment_date']) ?> &bull; <?= format_waktu_wib($apt['time_slot']) ?></p>
+                                    </div>
+                                </div>
+                                <span class="text-xs sm:text-sm font-bold text-[#003E7E] flex-shrink-0">Detail &rarr;</span>
+                            </a>
+                        <?php endforeach; ?>
                     </div>
-
-                </div>
-            </div>
-            
-            <!-- Mobile Bottom Nav -->
+                <?php endif; ?>
+            </section>
+        </div>
+    </div>
 </div>
 <?= $this->include('components/bottom_nav') ?>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const rejectButtons = document.querySelectorAll('.btn-reject');
-    rejectButtons.forEach(button => {
+    document.querySelectorAll('.btn-reject').forEach(button => {
         button.addEventListener('click', function() {
-            Swal.fire({
-                title: 'Tolak Konsultasi?',
-                text: "Permintaan konsultasi dari pasien ini akan dibatalkan.",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#626260',
-                confirmButtonText: 'Ya, Tolak',
-                cancelButtonText: 'Batal',
-                customClass: {
-                    container: 'z-[100]'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    this.closest('form').submit();
-                }
+            const patientName = this.getAttribute('data-patient') || 'pasien ini';
+            const form = this.closest('form');
+            orionConfirm({
+                title: 'Tolak Permintaan Konsultasi?',
+                text: `Permintaan konsultasi dari ${patientName} akan dibatalkan dan pasien akan menerima notifikasi.`,
+                confirmText: 'Ya, Tolak',
+                cancelText: 'Batal',
+                danger: true
+            }, function() {
+                if (form) form.submit();
             });
         });
     });
 });
 </script>
-
 <?= $this->endSection() ?>

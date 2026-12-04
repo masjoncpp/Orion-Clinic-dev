@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\AuditLogModel;
 use App\Models\UserModel;
 use Throwable;
 
@@ -13,12 +14,27 @@ class Auth extends BaseController
         return redirect()->to($routes[$role] ?? '/patient');
     }
 
+    private function recordAudit(?int $userId, string $action, string $details): void
+    {
+        try {
+            (new AuditLogModel())->insert([
+                'user_id'    => $userId,
+                'action'     => $action,
+                'details'    => $details,
+                'ip_address' => $this->request->getIPAddress(),
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+        } catch (Throwable $e) {
+            log_message('warning', 'Gagal mencatat audit log auth: {msg}', ['msg' => $e->getMessage()]);
+        }
+    }
+
     public function login()
     {
         if (session()->get('isLoggedIn')) {
             return $this->redirectByRole(session()->get('role'));
         }
-        return view('auth/login', ['hide_sidebar' => true, 'title' => 'Masuk - Orion Clinic']);
+        return view('auth/login', ['hide_sidebar' => true, 'suppress_flash_toast' => true, 'title' => 'Masuk - Orion Clinic']);
     }
 
     public function register()
@@ -27,18 +43,42 @@ class Auth extends BaseController
             return $this->redirectByRole(session()->get('role'));
         }
 
-        return view('auth/register', ['hide_sidebar' => true, 'title' => 'Daftar Akun - Orion Clinic']);
+        return view('auth/register', ['hide_sidebar' => true, 'suppress_flash_toast' => true, 'title' => 'Daftar Akun - Orion Clinic']);
     }
 
     public function processRegister()
     {
         $model = new UserModel();
 
+        $name            = trim((string) $this->request->getPost('name'));
+        $email           = trim((string) $this->request->getPost('email'));
+        $phoneRaw        = trim((string) $this->request->getPost('phone'));
+        $phone           = preg_replace('/[^0-9]/', '', $phoneRaw);
+        $password        = (string) $this->request->getPost('password');
+        $passwordConfirm = (string) $this->request->getPost('password_confirm');
+
+        // Finding #3 & #4: Validasi minimal 8 karakter & konfirmasi kata sandi
+        $extraErrors = [];
+        if (mb_strlen($password) < 8) {
+            $extraErrors['password'] = 'Kata sandi minimal 8 karakter.';
+        }
+        if ($passwordConfirm === '') {
+            $extraErrors['password_confirm'] = 'Konfirmasi kata sandi wajib diisi.';
+        } elseif ($password !== $passwordConfirm) {
+            $extraErrors['password_confirm'] = 'Konfirmasi kata sandi tidak cocok dengan kata sandi.';
+        }
+
+        if (!empty($extraErrors)) {
+            return redirect()->back()
+                ->withInput()
+                ->with('errors', $extraErrors);
+        }
+
         $data = [
-            'name'     => trim((string) $this->request->getPost('name')),
-            'email'    => trim((string) $this->request->getPost('email')),
-            'phone'    => trim((string) $this->request->getPost('phone')),
-            'password' => (string) $this->request->getPost('password'),
+            'name'     => $name,
+            'email'    => $email,
+            'phone'    => $phone,
+            'password' => $password,
             'role'     => 'patient',
         ];
 
@@ -61,14 +101,16 @@ class Auth extends BaseController
         }
 
         // Create Patient Profile
-        $userId = $model->getInsertID();
+        $userId = (int) $model->getInsertID();
         $patientModel = new \App\Models\PatientModel();
         $patientModel->save([
             'user_id' => $userId,
-            'gender'  => 'male', // default
+            'gender'  => 'male',
         ]);
 
-        return redirect()->to('/auth/login')->with('success', 'Pendaftaran Akun berhasil. Silahkan masuk dengan akun baru Anda!');
+        $this->recordAudit($userId, 'Registrasi Akun', "Pasien baru mendaftar: {$name} ({$email}).");
+
+        return redirect()->to('/auth/login')->with('success', 'Pendaftaran akun berhasil. Silakan masuk dengan akun baru Anda.');
     }
 
     public function processLogin()
@@ -92,7 +134,7 @@ class Auth extends BaseController
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Login belum dapat diproses karena koneksi database belum tersedia.');
+                ->with('error', 'Proses masuk belum dapat diproses karena koneksi database belum tersedia.');
         }
 
         if ($user && password_verify($password, $user['password'])) {
@@ -106,6 +148,10 @@ class Auth extends BaseController
                 'role'       => $user['role'],
                 'isLoggedIn' => true,
             ]);
+
+            // Finding #11: Catat aksi login di audit log
+            $roleText = role_label($user['role'] ?? 'patient');
+            $this->recordAudit((int) $user['id'], 'Login', "{$user['name']} ({$roleText}) masuk ke sistem.");
 
             if ($user['role'] === 'doctor') {
                 $doctorModel = new \App\Models\DoctorModel();
@@ -125,7 +171,7 @@ class Auth extends BaseController
 
         return redirect()->back()
             ->withInput()
-            ->with('error', 'Email atau kata sandi yang Anda masukkan salah!');
+            ->with('error', 'Email atau kata sandi yang Anda masukkan salah.');
     }
 
     public function logout()
@@ -141,6 +187,6 @@ class Auth extends BaseController
             session()->destroy();
         }
 
-        return redirect()->to('/auth/login')->with('success', 'Anda berhasil logout!');
+        return redirect()->to('/auth/login')->with('success', 'Anda berhasil keluar akun.');
     }
 }

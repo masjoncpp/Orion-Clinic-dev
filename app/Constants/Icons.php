@@ -150,6 +150,7 @@ class Icons
 
     public static function getSvgData(string $name): ?string
     {
-        return self::$icons[$name] ?? self::$icons['dashboard'];
+        $normalized = str_replace('-', '_', $name);
+        return self::$icons[$normalized] ?? self::$icons['dashboard'];
     }
 }

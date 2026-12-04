@@ -3,11 +3,11 @@ const defaultConfig = {
     app_title: 'Orion Clinic',
     welcome_text: 'Selamat Datang',
     tagline: 'Kesehatan Keluarga Anda, Prioritas Kami',
-    primary_color: '#0066CC',
-    accent_color: '#20B2AA',
-    text_color: '#1F2937',
-    background_color: '#FFFFFF',
-    surface_color: '#F9FAFB'
+    primary_color: '#003E7E',
+    accent_color: '#1BA098',
+    text_color: '#111111',
+    background_color: '#F5F1EC',
+    surface_color: '#FFFFFF'
 };
 
 let config = { ...defaultConfig };

@@ -245,7 +245,7 @@ CREATE TABLE `payments` (
   `type` ENUM('consultation','prescription') NOT NULL DEFAULT 'consultation',
   `amount` DECIMAL(10,2) NOT NULL,
   `payment_method` VARCHAR(50) DEFAULT NULL,
-  `status` ENUM('pending','paid','failed') NOT NULL DEFAULT 'pending',
+  `status` ENUM('pending','waiting_verification','paid','failed') NOT NULL DEFAULT 'pending',
   `payment_date` DATETIME DEFAULT NULL,
   `bukti_transfer` VARCHAR(255) DEFAULT NULL,
   `created_at` DATETIME DEFAULT NULL,
@@ -308,7 +308,8 @@ INSERT INTO `migrations` (`version`, `class`, `group`, `namespace`, `time`, `bat
 ('2026-04-15-163546', 'App\\Database\\Migrations\\CreateUsersTable', 'default', 'App', UNIX_TIMESTAMP(), 1),
 ('2026-06-11-143315', 'App\\Database\\Migrations\\CreateTelemedicineTables', 'default', 'App', UNIX_TIMESTAMP(), 1),
 ('2026-06-22-012519', 'App\\Database\\Migrations\\CreateDoctorSchedulesTable', 'default', 'App', UNIX_TIMESTAMP(), 1),
-('2026-06-23-100000', 'App\\Database\\Migrations\\CreateSpecializationsFamilyAuditTables', 'default', 'App', UNIX_TIMESTAMP(), 1);
+('2026-06-23-100000', 'App\\Database\\Migrations\\CreateSpecializationsFamilyAuditTables', 'default', 'App', UNIX_TIMESTAMP(), 1),
+('2026-11-26-140000', 'App\\Database\\Migrations\\AddWaitingVerificationToPayments', 'default', 'App', UNIX_TIMESTAMP(), 2);
 
 -- --------------------------------------------------------
 -- Initial Data Seeding
@@ -363,7 +364,7 @@ INSERT INTO `appointments` (`id`, `patient_id`, `doctor_id`, `appointment_date`,
 (1, 1, 1, CURDATE(), '09:30:00', 'Demam tinggi dan flu sejak 2 hari.', 'Q-A101', 'confirmed', NOW(), NOW());
 
 INSERT INTO `payments` (`id`, `appointment_id`, `type`, `amount`, `payment_method`, `status`, `payment_date`, `bukti_transfer`, `created_at`, `updated_at`) VALUES
-(1, 1, 'consultation', 50000.00, 'Transfer Bank BCA', 'paid', NOW(), NULL, NOW(), NOW());
+(1, 1, 'consultation', 52500.00, 'Transfer Bank BCA', 'paid', NOW(), NULL, NOW(), NOW());
 
 INSERT INTO `consultations` (`id`, `appointment_id`, `doctor_notes`, `diagnosis`, `status`, `created_at`, `updated_at`) VALUES
 (1, 1, 'Pasien mengalami demam dan radang tenggorokan. Disarankan istirahat cukup.', 'Infeksi Saluran Pernapasan Akut (ISPA)', 'active', NOW(), NOW());

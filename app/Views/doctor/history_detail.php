@@ -1,173 +1,136 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
-<div id="history-detail-screen" class="flex flex-col h-full bg-[#f5f1ec] fade-in w-full">
-    <!-- Header -->
-    <div class="bg-[#ffffff] px-4 py-3 border-b border-[#d3cec6] flex items-center justify-between sticky top-0 z-10 no-print">
+<?php $statusMeta = appointment_status_meta($appointment['status'] ?? ''); ?>
+<div id="history-detail-screen" class="flex flex-col h-full bg-[#F5F1EC] fade-in w-full">
+    <header class="bg-[#FFFFFF] px-4 sm:px-6 py-3.5 border-b border-[#D3CEC6] flex items-center justify-between sticky top-0 z-10 no-print">
         <div class="flex items-center">
-            <button onclick="window.location.href='<?= base_url('doctor/consultation') ?>'"
-                class="p-2 -ml-1 rounded-[16px] hover:bg-[#f5f1ec] transition-all mr-2">
-                <svg class="w-5 h-5 text-[#626260]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <a href="<?= base_url('doctor/consultation') ?>" aria-label="Kembali ke Jadwal Konsultasi"
+                class="w-11 h-11 -ml-1.5 rounded-[14px] hover:bg-[#F5F1EC] transition-colors mr-2 flex items-center justify-center">
+                <svg class="w-5 h-5 text-[#4A4A48]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
-            </button>
-            <h1 class="text-base font-bold text-[#111111]">Riwayat Pasien</h1>
+            </a>
+            <h1 class="text-base sm:text-lg font-extrabold text-[#111111]">Detail Riwayat Pasien</h1>
         </div>
-        <button onclick="window.print()" title="Cetak Ringkasan Medis" class="flex items-center space-x-1.5 px-3 py-2 bg-[#f5f1ec] hover:bg-[#ebe7e1] rounded-[12px] transition-all text-[#003E7E] text-xs font-bold">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button type="button" onclick="window.print()" class="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE] hover:bg-[#003E7E] hover:text-white rounded-[12px] transition-colors text-xs font-bold">
+            <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
             </svg>
-            <span>Cetak</span>
+            Cetak
         </button>
-    </div>
+    </header>
 
-    <div class="flex-1 overflow-y-auto p-5 pb-20 mx-auto w-full max-w-4xl">
-        <!-- Print Header (Only visible when printing) -->
-        <div class="print-only mb-6 pb-4 border-b-2 border-[#003E7E]">
+    <div class="flex-1 overflow-y-auto p-4 sm:p-6 pb-20 mx-auto w-full max-w-4xl print-container">
+        <div class="hidden print-only mb-6 pb-4 border-b-2 border-[#003E7E]">
             <div class="flex justify-between items-center">
                 <div>
-                    <h1 class="text-xl font-extrabold text-[#003E7E]">ORION CLINIC TELEMEDICINE</h1>
-                    <p class="text-xs text-[#626260]">Ringkasan Rekam Medis Pasien • ID #<?= $appointment['id'] ?></p>
+                    <h2 class="text-xl font-extrabold text-[#003E7E]">ORION CLINIC TELEMEDISIN</h2>
+                    <p class="text-xs text-[#4A4A48]">Ringkasan Rekam Medis Pasien &bull; ID #<?= (int) $appointment['id'] ?></p>
                 </div>
-                <p class="text-xs text-[#626260]"><?= date('d M Y, H:i') ?></p>
+                <p class="font-mono-data text-xs text-[#5C5B57]"><?= format_datetime_wib(date('Y-m-d H:i:s')) ?></p>
             </div>
         </div>
-        <!-- Consultation Info -->
-        <div class="bg-[#ffffff] rounded-[24px] p-5 border border-gray-50 mb-4 slide-up">
-            <div class="flex justify-between items-start mb-4">
+
+        <section class="bg-[#FFFFFF] rounded-[24px] p-5 border border-[#E7E2DA] shadow-sm mb-4">
+            <div class="flex flex-wrap justify-between items-start gap-3 mb-4">
                 <div class="flex items-center">
-                    <div class="w-12 h-12 bg-green-50 rounded-[16px] flex items-center justify-center mr-4 text-[#111111] font-bold text-lg">
-                        <?= substr($appointment['patient_name'], 0, 1) ?>
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-800 rounded-[16px] flex items-center justify-center mr-3.5 font-extrabold text-lg">
+                        <?= esc(mb_strtoupper(mb_substr($appointment['patient_name'], 0, 1))) ?>
                     </div>
                     <div>
-                        <h2 class="text-lg font-bold text-[#111111] mb-1"><?= esc($appointment['patient_name']) ?></h2>
-                        <p class="text-sm text-[#626260] capitalize"><?= esc($appointment['gender'] ?? 'Pasien') ?></p>
+                        <h2 class="text-lg font-extrabold text-[#111111]"><?= esc($appointment['patient_name']) ?></h2>
+                        <p class="text-sm text-[#4A4A48]"><?= esc(gender_label($appointment['gender'] ?? '')) ?></p>
                     </div>
                 </div>
-                <?php 
-                    $colorClass = 'bg-[#003E7E]';
-                    if ($appointment['status'] == 'cancelled') $colorClass = 'bg-[#E53935]';
-                    if ($appointment['status'] == 'completed') $colorClass = 'bg-[#4CAF50]';
-                ?>
-                <span class="text-xs font-bold <?= str_replace('bg-', 'text-', $colorClass) ?> <?= str_replace('bg-', 'bg-', $colorClass) ?>/10 px-3 py-1.5 rounded-full capitalize mt-1">
-                    <?= $appointment['status'] ?>
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full <?= $statusMeta['class'] ?>">
+                    <span class="w-1.5 h-1.5 rounded-full <?= $statusMeta['dot'] ?>" aria-hidden="true"></span>
+                    <?= esc($statusMeta['label']) ?>
                 </span>
             </div>
-            
-            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100 mt-2">
+
+            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-[#E7E2DA]">
                 <div>
-                    <p class="text-xs text-[#7b7b78] mb-1">Tanggal Konsultasi</p>
-                    <p class="text-sm font-semibold text-[#111111]"><?= date('d F Y', strtotime($appointment['appointment_date'])) ?></p>
+                    <p class="text-xs text-[#5C5B57] mb-1">Tanggal Konsultasi</p>
+                    <p class="text-sm font-bold text-[#111111]"><?= format_tanggal_id($appointment['appointment_date'], true) ?></p>
                 </div>
                 <div>
-                    <p class="text-xs text-[#7b7b78] mb-1">Waktu Selesai</p>
-                    <p class="text-sm font-semibold text-[#111111]"><?= date('H:i', strtotime($appointment['time_slot'])) ?> WIB</p>
+                    <p class="text-xs text-[#5C5B57] mb-1">Waktu</p>
+                    <p class="font-mono-data text-sm font-bold text-[#111111]"><?= format_waktu_wib($appointment['time_slot']) ?></p>
                 </div>
                 <div class="col-span-2">
-                    <p class="text-xs text-[#7b7b78] mb-1">Keluhan Awal Pasien</p>
+                    <p class="text-xs text-[#5C5B57] mb-1">Keluhan Awal Pasien</p>
                     <p class="text-sm font-medium text-[#111111]"><?= esc($appointment['reason']) ?></p>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <?php if ($consultation && $consultation['diagnosis']): ?>
-        <!-- Clinical Notes -->
-        <div class="bg-[#ffffff] rounded-[24px] p-5 border border-gray-50 mb-4 slide-up slide-up-delay-1">
-            <h3 class="font-bold text-[#111111] text-base mb-4 flex items-center">
-                <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center mr-3">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
-                    </svg>
+        <?php if ($consultation && !empty($consultation['diagnosis'])): ?>
+        <section class="bg-[#FFFFFF] rounded-[24px] p-5 border border-[#E7E2DA] shadow-sm mb-4 space-y-4">
+            <h3 class="font-extrabold text-[#111111] text-base">Catatan Medis Dokter</h3>
+
+            <?php if (!empty($medicalRecord) && ($medicalRecord['blood_pressure'] || $medicalRecord['weight'] || $medicalRecord['height'])): ?>
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="p-3 bg-[#F9F8F6] rounded-[14px] border border-[#E7E2DA]">
+                    <p class="text-[11px] font-bold text-[#5C5B57] uppercase">Tekanan Darah</p>
+                    <p class="font-mono-data text-sm font-extrabold text-[#111111] mt-1"><?= esc($medicalRecord['blood_pressure'] ?: '-') ?></p>
                 </div>
-                Catatan Medis Anda
-            </h3>
-            
-            <div class="space-y-4">
-                <?php if (!empty($medicalRecord) && ($medicalRecord['blood_pressure'] || $medicalRecord['weight'] || $medicalRecord['height'])): ?>
-                <div class="grid grid-cols-3 gap-2">
-                    <div class="p-3 bg-[#f9f8f6] rounded-[16px] border border-[#ebe7e1]">
-                        <p class="text-[10px] font-semibold text-[#7b7b78] uppercase">Tekanan Darah</p>
-                        <p class="text-sm font-bold text-[#111111] mt-0.5"><?= esc($medicalRecord['blood_pressure'] ?: '-') ?></p>
-                    </div>
-                    <div class="p-3 bg-[#f9f8f6] rounded-[16px] border border-[#ebe7e1]">
-                        <p class="text-[10px] font-semibold text-[#7b7b78] uppercase">Berat Badan</p>
-                        <p class="text-sm font-bold text-[#111111] mt-0.5"><?= $medicalRecord['weight'] ? esc($medicalRecord['weight']) . ' kg' : '-' ?></p>
-                    </div>
-                    <div class="p-3 bg-[#f9f8f6] rounded-[16px] border border-[#ebe7e1]">
-                        <p class="text-[10px] font-semibold text-[#7b7b78] uppercase">Tinggi Badan</p>
-                        <p class="text-sm font-bold text-[#111111] mt-0.5"><?= $medicalRecord['height'] ? esc($medicalRecord['height']) . ' cm' : '-' ?></p>
-                    </div>
+                <div class="p-3 bg-[#F9F8F6] rounded-[14px] border border-[#E7E2DA]">
+                    <p class="text-[11px] font-bold text-[#5C5B57] uppercase">Berat Badan</p>
+                    <p class="font-mono-data text-sm font-extrabold text-[#111111] mt-1"><?= $medicalRecord['weight'] ? esc($medicalRecord['weight']) . ' kg' : '-' ?></p>
                 </div>
-                <?php endif; ?>
-                <div>
-                    <h4 class="text-xs font-semibold text-[#7b7b78] uppercase tracking-wider mb-2">Diagnosis</h4>
-                    <div class="p-3 bg-[#f9f8f6] rounded-[16px] border border-[#ebe7e1]">
-                        <p class="text-sm text-[#111111]"><?= esc($consultation['diagnosis']) ?></p>
-                    </div>
+                <div class="p-3 bg-[#F9F8F6] rounded-[14px] border border-[#E7E2DA]">
+                    <p class="text-[11px] font-bold text-[#5C5B57] uppercase">Tinggi Badan</p>
+                    <p class="font-mono-data text-sm font-extrabold text-[#111111] mt-1"><?= $medicalRecord['height'] ? esc($medicalRecord['height']) . ' cm' : '-' ?></p>
                 </div>
-                <?php if (!empty($consultation['doctor_notes'])): ?>
-                <div>
-                    <h4 class="text-xs font-semibold text-[#7b7b78] uppercase tracking-wider mb-2">Catatan Tambahan</h4>
-                    <div class="p-3 bg-[#f9f8f6] rounded-[16px] border border-[#ebe7e1]">
-                        <p class="text-sm text-[#111111] leading-relaxed"><?= nl2br(esc($consultation['doctor_notes'])) ?></p>
-                    </div>
-                </div>
-                <?php endif; ?>
-                <?php if (!empty($medicalRecord['follow_up'])): ?>
-                <div>
-                    <h4 class="text-xs font-semibold text-[#7b7b78] uppercase tracking-wider mb-2">Tindak Lanjut (Follow-up)</h4>
-                    <div class="p-3 bg-[#f9f8f6] rounded-[16px] border border-[#ebe7e1]">
-                        <p class="text-sm text-[#111111] leading-relaxed"><?= nl2br(esc($medicalRecord['follow_up'])) ?></p>
-                    </div>
-                </div>
-                <?php endif; ?>
             </div>
-        </div>
+            <?php endif; ?>
+
+            <div>
+                <h4 class="text-xs font-bold text-[#5C5B57] uppercase tracking-wider mb-1.5">Diagnosis</h4>
+                <div class="p-3.5 bg-[#F9F8F6] rounded-[14px] border border-[#E7E2DA]">
+                    <p class="text-sm font-semibold text-[#111111]"><?= esc($consultation['diagnosis']) ?></p>
+                </div>
+            </div>
+
+            <?php if (!empty($consultation['doctor_notes'])): ?>
+            <div>
+                <h4 class="text-xs font-bold text-[#5C5B57] uppercase tracking-wider mb-1.5">Catatan Tambahan</h4>
+                <div class="p-3.5 bg-[#F9F8F6] rounded-[14px] border border-[#E7E2DA]">
+                    <p class="text-sm text-[#111111] leading-relaxed"><?= nl2br(esc($consultation['doctor_notes'])) ?></p>
+                </div>
+            </div>
+            <?php endif; ?>
+
+            <?php if (!empty($consultation['follow_up'])): ?>
+            <div>
+                <h4 class="text-xs font-bold text-[#5C5B57] uppercase tracking-wider mb-1.5">Tindak Lanjut</h4>
+                <div class="p-3.5 bg-[#EDF4FC] rounded-[14px] border border-[#BFDBFE]">
+                    <p class="text-sm text-[#111111] leading-relaxed"><?= nl2br(esc($consultation['follow_up'])) ?></p>
+                </div>
+            </div>
+            <?php endif; ?>
+        </section>
         <?php endif; ?>
 
         <?php if (!empty($prescriptionItems)): ?>
-        <!-- Prescription -->
-        <div class="bg-[#ffffff] rounded-[24px] p-5 border border-gray-50 mb-4 slide-up slide-up-delay-2">
-            <h3 class="font-bold text-[#111111] text-base mb-4 flex items-center">
-                <div class="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center mr-3">
-                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                    </svg>
-                </div>
-                Resep Obat yang Diberikan
-            </h3>
-            
-            <div class="space-y-3">
+        <section class="bg-[#FFFFFF] rounded-[24px] p-5 border border-[#E7E2DA] shadow-sm mb-4">
+            <h3 class="font-extrabold text-[#111111] text-base mb-3.5">Resep Obat yang Diberikan</h3>
+            <div class="space-y-2.5">
                 <?php foreach ($prescriptionItems as $item): ?>
-                <div class="flex items-start p-3 bg-[#f9f8f6] rounded-[16px] border border-[#ebe7e1]">
-                    <div class="w-10 h-10 bg-[#ffffff] rounded-[12px] flex items-center justify-center mr-3 shadow-sm flex-shrink-0">
-                        <svg class="w-5 h-5 text-[#003E7E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
-                        </svg>
-                    </div>
-                    <div class="flex-1">
-                        <h4 class="font-bold text-[#111111] text-sm"><?= esc($item['medicine_name']) ?></h4>
-                        <div class="flex mt-1 text-xs text-[#626260] space-x-3">
-                            <span class="flex items-center">
-                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
-                                <?= esc($item['dosage']) ?>
-                            </span>
-                            <span class="flex items-center">
-                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                <?= esc($item['frequency']) ?>
-                            </span>
-                        </div>
-                    </div>
+                <div class="p-3.5 bg-[#F9F8F6] rounded-[14px] border border-[#E7E2DA]">
+                    <h4 class="font-bold text-[#111111] text-sm"><?= esc($item['medicine_name']) ?></h4>
+                    <p class="text-xs text-[#4A4A48] mt-1"><?= esc($item['dosage']) ?> &bull; <?= esc($item['frequency']) ?> &bull; <?= (int) $item['quantity'] ?> unit</p>
                 </div>
                 <?php endforeach; ?>
             </div>
-        </div>
+        </section>
         <?php endif; ?>
 
-        <!-- Action Buttons -->
-        <div class="mt-6 no-print">
-            <button onclick="window.location.href='<?= base_url('doctor/chat?id=' . $appointment['id']) ?>'" class="w-full py-3.5 bg-[#ffffff] text-[#111111] border border-[#d3cec6] rounded-[16px] text-sm font-bold hover:bg-gray-50 transition-all text-center">
+        <div class="mt-5 no-print">
+            <a href="<?= base_url('doctor/chat?id=' . (int) $appointment['id']) ?>"
+                class="w-full min-h-[48px] inline-flex items-center justify-center py-3 bg-[#FFFFFF] text-[#111111] border border-[#D3CEC6] rounded-[14px] text-sm font-bold hover:bg-[#EBE7E1] transition-colors">
                 Lihat Log Chat Pasien Ini
-            </button>
+            </a>
         </div>
     </div>
 </div>

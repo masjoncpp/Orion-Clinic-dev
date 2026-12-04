@@ -1,70 +1,79 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-
-<div class="h-full bg-[#f5f1ec] overflow-y-auto fade-in flex flex-col">
+<?php
+$isPrescription = ($payment['type'] ?? 'consultation') === 'prescription';
+$adminFee = $isPrescription ? 0 : ORION_ADMIN_FEE;
+// Blocker #4: Membaca total langsung dari nilai tersimpan di database (payments.amount)
+$total = (float) $payment['amount'];
+$baseConsultFee = $isPrescription ? $total : max(0, $total - $adminFee);
+$statusMeta = payment_status_meta($payment['status'] ?? 'pending');
+?>
+<div class="h-full bg-[#F5F1EC] overflow-y-auto fade-in flex flex-col">
     <!-- Header -->
-    <div class="bg-[#ffffff] px-4 py-4 border-b border-[#d3cec6] sticky top-0 z-10 flex items-center justify-between">
+    <header class="bg-[#FFFFFF] px-4 sm:px-6 py-3.5 border-b border-[#D3CEC6] sticky top-0 z-10 flex items-center justify-between no-print">
         <div class="flex items-center">
-            <button onclick="window.history.back()" class="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors mr-2">
-                <svg class="w-6 h-6 text-[#111111]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-            <h1 class="text-lg font-bold text-[#111111]">Invoice</h1>
+            <a href="<?= base_url('patient/payments') ?>" aria-label="Kembali ke Riwayat Pembayaran"
+                class="w-11 h-11 -ml-1.5 rounded-[14px] hover:bg-[#F5F1EC] transition-colors mr-2 flex items-center justify-center">
+                <svg class="w-5 h-5 text-[#111111]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <h1 class="text-base sm:text-lg font-extrabold text-[#111111]">Bukti Pembayaran (Invoice)</h1>
         </div>
-        <button onclick="downloadPDF()" class="text-sm font-bold text-[#003E7E] flex items-center bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition-colors">
-            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-            PDF
+        <button type="button" onclick="downloadPDF()" class="min-h-[40px] text-xs sm:text-sm font-bold text-[#003E7E] flex items-center bg-[#EDF4FC] border border-[#BFDBFE] px-3.5 py-2 rounded-[12px] hover:bg-[#dbeafe] transition-colors">
+            <svg class="w-4 h-4 mr-1.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            Unduh PDF
         </button>
-    </div>
+    </header>
 
-    <div class="p-5 max-w-lg mx-auto pb-24 w-full">
-        <!-- Invoice Document Area -->
-        <div id="invoice-doc" class="bg-[#ffffff] rounded-[16px] p-6 shadow-sm border border-gray-100">
-            
+    <div class="p-4 sm:p-6 max-w-lg mx-auto pb-20 w-full print-container">
+        <div id="invoice-doc" class="bg-[#FFFFFF] rounded-[24px] p-6 shadow-sm border border-[#E7E2DA]">
+
             <!-- Clinic Header -->
-            <div class="flex justify-between items-center border-b border-gray-100 pb-4 mb-4">
+            <div class="flex justify-between items-center border-b border-[#E7E2DA] pb-4 mb-5">
                 <div>
                     <h2 class="text-xl font-extrabold text-[#003E7E] tracking-tight">ORION CLINIC</h2>
-                    <p class="text-xs text-[#7b7b78] mt-1">Jl. Imam Bonjol No.123 Semarang Barat,<br>Kota Semarang.</p>
-                    <p class="text-xs text-[#7b7b78]">Telp: (021) 555-0123</p>
+                    <p class="text-xs text-[#5C5B57] mt-1">Jl. Imam Bonjol No.123 Semarang Barat,<br>Kota Semarang</p>
+                    <p class="text-xs text-[#5C5B57]">Telp: (021) 555-0123</p>
                 </div>
-                <div class="w-16 h-16">
-                    <img src="<?= base_url('assets/img/logoorion.png') ?>" alt="Orion Clinic Logo" class="w-full h-full object-contain">
+                <div class="w-14 h-14">
+                    <img src="<?= base_url('assets/img/logoorion.png') ?>" alt="Orion Clinic" class="w-full h-full object-contain">
                 </div>
             </div>
 
             <!-- Invoice Meta -->
-            <div class="flex justify-between items-start mb-6">
+            <div class="flex justify-between items-start gap-4 mb-6">
                 <div>
-                    <h3 class="text-xs font-bold text-[#626260] uppercase tracking-wider mb-1">DITAGIHKAN KEPADA</h3>
+                    <h3 class="text-[11px] font-bold text-[#5C5B57] uppercase tracking-wider mb-1">Ditagihkan Kepada</h3>
                     <p class="text-sm font-bold text-[#111111]"><?= esc($patient['patient_name']) ?></p>
-                    <p class="text-xs text-[#7b7b78] mt-0.5">Pasien Orion Clinic</p>
+                    <p class="text-xs text-[#5C5B57] mt-0.5">Pasien Orion Clinic</p>
                 </div>
                 <div class="text-right">
-                    <h3 class="text-xs font-bold text-[#626260] uppercase tracking-wider mb-1">INVOICE NO.</h3>
-                    <p class="text-sm font-bold text-[#111111]">INV-<?= str_pad($payment['id'], 5, '0', STR_PAD_LEFT) ?></p>
-                    <p class="text-xs text-[#7b7b78] mt-0.5"><?= date('d M Y', strtotime($payment['payment_date'] ?? $payment['created_at'])) ?></p>
+                    <h3 class="text-[11px] font-bold text-[#5C5B57] uppercase tracking-wider mb-1">Nomor Invoice</h3>
+                    <p class="font-mono-data text-sm font-bold text-[#111111]">INV-<?= str_pad((string) $payment['id'], 5, '0', STR_PAD_LEFT) ?></p>
+                    <p class="font-mono-data text-xs text-[#5C5B57] mt-0.5"><?= format_datetime_wib($payment['payment_date'] ?? $payment['created_at']) ?></p>
                 </div>
             </div>
 
-            <!-- Invoice Details -->
+            <!-- Details -->
             <div class="mb-6">
-                <h3 class="text-xs font-bold text-[#626260] uppercase tracking-wider mb-2 border-b border-gray-100 pb-2">Rincian Transaksi</h3>
-                
-                <?php if ($payment['type'] == 'prescription'): ?>
-                    <div class="flex justify-between items-center py-2 text-sm border-b border-gray-50 mb-2">
-                        <div>
-                            <p class="font-bold text-[#111111]">Tebus Obat Resep</p>
-                            <p class="text-xs text-[#7b7b78] mt-0.5"><?= esc($payment['doctor_name']) ?> (<?= esc($payment['specialization']) ?>)</p>
-                        </div>
+                <h3 class="text-[11px] font-bold text-[#5C5B57] uppercase tracking-wider mb-3 border-b border-[#E7E2DA] pb-2">Rincian Transaksi</h3>
+
+                <?php if ($isPrescription): ?>
+                    <div class="py-2 text-sm border-b border-[#F5F1EC] mb-2">
+                        <p class="font-bold text-[#111111]">Tebus Obat Resep</p>
+                        <p class="text-xs text-[#5C5B57] mt-0.5"><?= esc($payment['doctor_name']) ?> (<?= esc($payment['specialization']) ?>)</p>
                     </div>
                     <?php if (!empty($prescriptionItems)): ?>
-                        <div class="pl-4 mb-2 space-y-1 border-l-2 border-gray-100">
-                            <p class="text-xs font-bold text-[#626260] mb-1">Daftar Obat:</p>
+                        <div class="pl-3.5 mb-2 space-y-1.5 border-l-2 border-[#E7E2DA]">
+                            <p class="text-xs font-bold text-[#4A4A48] mb-1">Daftar Obat:</p>
                             <?php foreach ($prescriptionItems as $item): ?>
-                                <div class="flex justify-between text-xs">
-                                    <span class="text-[#111111]">- <?= esc($item['medicine_name']) ?> (<?= esc($item['quantity']) ?> unit)</span>
-                                    <span class="text-[#7b7b78]">Rp <?= number_format($item['quantity'] * 15000, 0, ',', '.') ?></span>
+                                <div class="flex justify-between text-xs gap-2">
+                                    <span class="text-[#111111]"><?= esc($item['medicine_name']) ?> (<?= (int) $item['quantity'] ?> unit)</span>
+                                    <span class="font-mono-data text-[#4A4A48]"><?= format_rupiah((int) $item['quantity'] * ORION_MEDICINE_UNIT_PRICE) ?></span>
                                 </div>
                             <?php endforeach; ?>
                         </div>
@@ -73,48 +82,41 @@
                     <div class="flex justify-between items-center py-2 text-sm">
                         <div>
                             <p class="font-bold text-[#111111]">Konsultasi Dokter</p>
-                            <p class="text-xs text-[#7b7b78] mt-0.5"><?= esc($payment['doctor_name']) ?> (<?= esc($payment['specialization']) ?>)</p>
+                            <p class="text-xs text-[#5C5B57] mt-0.5"><?= esc($payment['doctor_name']) ?> (<?= esc($payment['specialization']) ?>)</p>
                         </div>
-                        <span class="font-medium text-[#111111]">Rp <?= number_format($payment['amount'], 0, ',', '.') ?></span>
+                        <span class="font-mono-data font-semibold text-[#111111]"><?= format_rupiah($baseConsultFee) ?></span>
                     </div>
                     <div class="flex justify-between items-center py-2 text-sm">
-                        <p class="text-[#626260]">Biaya Admin</p>
-                        <span class="font-medium text-[#111111]">Rp 2.500</span>
+                        <span class="text-[#4A4A48]">Biaya Admin Klinik</span>
+                        <span class="font-mono-data font-semibold text-[#111111]"><?= format_rupiah($adminFee) ?></span>
                     </div>
                 <?php endif; ?>
             </div>
 
             <!-- Total -->
-            <div class="border-t border-gray-100 pt-4 mb-6">
+            <div class="border-t border-[#E7E2DA] pt-4 mb-6">
                 <div class="flex justify-between items-center">
-                    <span class="font-bold text-[#111111]">Total Pembayaran</span>
-                    <?php $total = $payment['amount'] + ($payment['type'] == 'consultation' ? 2500 : 0); ?>
-                    <span class="font-extrabold text-xl text-[#003E7E]">Rp <?= number_format($total, 0, ',', '.') ?></span>
+                    <span class="font-extrabold text-[#111111]">Total Pembayaran</span>
+                    <span class="font-mono-data font-extrabold text-xl text-[#003E7E]"><?= format_rupiah($total) ?></span>
                 </div>
             </div>
 
             <!-- Status -->
-            <div class="bg-gray-50 rounded-[12px] p-4 text-center">
-                <p class="text-xs text-[#7b7b78] mb-1">Status Pembayaran</p>
-                <div class="inline-block">
-                    <?php if ($payment['status'] == 'paid'): ?>
-                        <span class="text-sm font-bold text-green-600 flex items-center justify-center">
-                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                            LUNAS
-                        </span>
-                    <?php else: ?>
-                        <span class="text-sm font-bold text-red-600 flex items-center justify-center">
-                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                            GAGAL
-                        </span>
-                    <?php endif; ?>
-                </div>
-                <p class="text-[10px] text-[#7b7b78] mt-2">Metode: <?= strtoupper(str_replace('_', ' ', $payment['payment_method'])) ?></p>
+            <div class="bg-[#F9F8F6] border border-[#E7E2DA] rounded-[16px] p-4 text-center">
+                <p class="text-xs text-[#5C5B57] mb-2">Status Pembayaran</p>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider <?= $statusMeta['class'] ?>">
+                    <span class="w-2 h-2 rounded-full <?= $statusMeta['dot'] ?>" aria-hidden="true"></span>
+                    <?= esc($statusMeta['label']) ?>
+                </span>
+                <p class="text-xs text-[#5C5B57] mt-2.5">Metode: <strong class="text-[#111111]"><?= payment_method_label($payment['payment_method'] ?? '') ?></strong></p>
+                <?php if (($payment['status'] ?? '') === 'waiting_verification'): ?>
+                    <p class="text-xs text-amber-800 mt-2 font-medium">Konfirmasi pembayaran Anda sedang diperiksa oleh admin klinik. Status akan berubah menjadi <strong>Lunas</strong> setelah diverifikasi.</p>
+                <?php endif; ?>
             </div>
-            
-            <div class="mt-8 text-center text-[10px] text-gray-400">
+
+            <div class="mt-7 text-center text-[11px] text-[#5C5B57]">
                 <p>Terima kasih telah mempercayakan layanan kesehatan Anda di Orion Clinic.</p>
-                <p>Dokumen ini adalah bukti pembayaran yang sah.</p>
+                <p>Dokumen ini merupakan bukti pembayaran yang sah.</p>
             </div>
         </div>
     </div>
@@ -122,18 +124,19 @@
 
 <script>
 function downloadPDF() {
+    if (typeof html2pdf === 'undefined') {
+        window.print();
+        return;
+    }
     const element = document.getElementById('invoice-doc');
     const opt = {
-        margin:       0.5,
-        filename:     'Invoice_OrionClinic_INV-<?= str_pad($payment['id'], 5, '0', STR_PAD_LEFT) ?>.pdf',
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2 },
-        jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+        margin: 0.5,
+        filename: 'Invoice_OrionClinic_INV-<?= str_pad((string) $payment['id'], 5, '0', STR_PAD_LEFT) ?>.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
     };
-
-    // New Promise-based usage:
     html2pdf().set(opt).from(element).save();
 }
 </script>
-
 <?= $this->endSection() ?>

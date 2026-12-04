@@ -1,151 +1,136 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
-
-<div class="h-full flex flex-col bg-[#f5f1ec] overflow-hidden fade-in">
-    <header class="bg-[#ffffff] px-6 py-4 flex items-center justify-between border-b border-[#d3cec6] sticky top-0 z-10">
-        <div class="flex items-center space-x-4">
-            <a href="<?= esc($back_url ?? base_url('admin/patients')) ?>" class="text-[#7b7b78] hover:text-[#111111] transition-colors">
-                <?= icon('arrow-left', 24) ?>
+<div class="h-full flex flex-col bg-[#F5F1EC] overflow-hidden fade-in">
+    <header class="bg-[#FFFFFF] px-4 sm:px-6 py-3.5 flex items-center justify-between border-b border-[#D3CEC6] sticky top-0 z-10">
+        <div class="flex items-center space-x-3">
+            <a href="<?= esc($back_url ?? base_url('admin/patients')) ?>" aria-label="Kembali"
+                class="w-11 h-11 -ml-1.5 rounded-[14px] hover:bg-[#F5F1EC] text-[#4A4A48] flex items-center justify-center transition-colors">
+                <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
             <div>
-                <h1 class="text-xl font-bold text-[#111111]">Detail Pasien</h1>
-                <p class="text-sm text-[#7b7b78] mt-1">Rekam Medis & Profil</p>
+                <h1 class="text-base sm:text-xl font-extrabold text-[#111111]">Detail Pasien</h1>
+                <p class="text-xs sm:text-sm text-[#5C5B57]">Profil &amp; Rekam Medis Pasien</p>
             </div>
         </div>
     </header>
 
-    <div class="flex-1 overflow-y-auto p-6">
+    <div class="flex-1 overflow-y-auto p-4 sm:p-6 pb-20">
         <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            <!-- Sidebar Kiri: Profil -->
-            <div class="lg:col-span-1 space-y-6">
-                <!-- Info Utama -->
-                <div class="bg-white rounded-[32px] p-6 shadow-sm border border-[#ebe7e1] text-center relative overflow-hidden">
-                    <div class="absolute inset-0 h-24 bg-[#003E7E] rounded-t-[32px]"></div>
-                    <div class="w-24 h-24 mx-auto rounded-[24px] bg-[#f5f1ec] flex items-center justify-center border-4 border-white relative z-10 mt-6 shadow-sm">
-                        <?= icon('patient', 48, 'text-[#1BA098]') ?>
+
+            <!-- Profil Kiri -->
+            <div class="lg:col-span-1 space-y-5">
+                <div class="bg-[#FFFFFF] rounded-[24px] p-6 shadow-sm border border-[#E7E2DA] text-center relative overflow-hidden">
+                    <div class="absolute inset-x-0 top-0 h-20 bg-[#003E7E]" aria-hidden="true"></div>
+                    <div class="w-20 h-20 mx-auto rounded-[20px] bg-[#F5F1EC] flex items-center justify-center border-4 border-[#FFFFFF] relative z-10 mt-5 shadow-sm">
+                        <?= icon('patient', 40) ?>
                     </div>
-                    <h2 class="text-xl font-bold text-[#111111] mt-4"><?= esc($patient['name']) ?></h2>
-                    <p class="text-[#7b7b78] text-sm"><?= esc($patient['email']) ?></p>
-                    <div class="mt-4 inline-flex px-3 py-1 bg-green-50 text-green-700 text-xs font-bold rounded-full border border-green-200">
-                        Aktif sejak <?= date('M Y', strtotime($patient['user_created_at'])) ?>
+                    <h2 class="text-lg font-extrabold text-[#111111] mt-3"><?= esc($patient['name']) ?></h2>
+                    <p class="text-[#5C5B57] text-sm"><?= esc($patient['email']) ?></p>
+                    <div class="mt-3.5 inline-flex px-3 py-1 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-full border border-emerald-200">
+                        Aktif sejak <?= format_bulan_tahun_id($patient['user_created_at'] ?? null) ?>
                     </div>
                 </div>
 
-                <!-- Info Kontak & Medis Dasar -->
-                <div class="bg-white rounded-[32px] p-6 shadow-sm border border-[#ebe7e1]">
-                    <h3 class="font-bold text-[#111111] text-sm mb-4 border-b border-[#f5f1ec] pb-2">Informasi Dasar</h3>
-                    <div class="space-y-4">
+                <div class="bg-[#FFFFFF] rounded-[24px] p-5 shadow-sm border border-[#E7E2DA]">
+                    <h3 class="font-extrabold text-[#111111] text-sm mb-4 border-b border-[#E7E2DA] pb-2">Informasi Dasar</h3>
+                    <dl class="space-y-3.5 text-sm">
                         <div>
-                            <p class="text-xs text-[#7b7b78] mb-1">Tanggal Lahir</p>
-                            <p class="text-sm font-semibold text-[#111111]"><?= $patient['date_of_birth'] ? date('d F Y', strtotime($patient['date_of_birth'])) : '-' ?></p>
+                            <dt class="text-xs text-[#5C5B57]">Tanggal Lahir</dt>
+                            <dd class="font-bold text-[#111111] mt-0.5"><?= format_tanggal_id($patient['date_of_birth'] ?? null, true) ?></dd>
                         </div>
                         <div>
-                            <p class="text-xs text-[#7b7b78] mb-1">Jenis Kelamin</p>
-                            <p class="text-sm font-semibold text-[#111111] capitalize"><?= esc($patient['gender'] ?? '-') ?></p>
+                            <dt class="text-xs text-[#5C5B57]">Jenis Kelamin</dt>
+                            <dd class="font-bold text-[#111111] mt-0.5"><?= esc(gender_label($patient['gender'] ?? '')) ?></dd>
                         </div>
                         <div>
-                            <p class="text-xs text-[#7b7b78] mb-1">Golongan Darah</p>
-                            <p class="text-sm font-semibold text-red-600"><?= esc($patient['blood_type'] ?? 'Belum Diisi') ?></p>
+                            <dt class="text-xs text-[#5C5B57]">Golongan Darah</dt>
+                            <dd class="font-bold text-[#B91C1C] mt-0.5"><?= esc($patient['blood_type'] ?: 'Belum diisi') ?></dd>
                         </div>
                         <div>
-                            <p class="text-xs text-[#7b7b78] mb-1">No. Telepon</p>
-                            <p class="text-sm font-semibold text-[#111111]"><?= esc($patient['phone'] ?? '-') ?></p>
+                            <dt class="text-xs text-[#5C5B57]">Nomor Telepon</dt>
+                            <dd class="font-mono-data font-bold text-[#111111] mt-0.5"><?= esc($patient['phone'] ?: '-') ?></dd>
                         </div>
                         <div>
-                            <p class="text-xs text-[#7b7b78] mb-1">Alamat</p>
-                            <p class="text-sm font-semibold text-[#111111]"><?= esc($patient['address'] ?? '-') ?></p>
+                            <dt class="text-xs text-[#5C5B57]">Alamat</dt>
+                            <dd class="font-semibold text-[#111111] mt-0.5"><?= esc($patient['address'] ?: '-') ?></dd>
                         </div>
-                    </div>
+                    </dl>
 
-                    <h3 class="font-bold text-[#111111] text-sm mb-4 mt-6 border-b border-[#f5f1ec] pb-2">Kontak Darurat</h3>
-                    <div class="space-y-4">
+                    <h3 class="font-extrabold text-[#111111] text-sm mb-3 mt-6 border-b border-[#E7E2DA] pb-2">Kontak Darurat</h3>
+                    <dl class="space-y-3 text-sm">
                         <div>
-                            <p class="text-xs text-[#7b7b78] mb-1">Nama Kontak Darurat</p>
-                            <p class="text-sm font-semibold text-[#111111]"><?= esc($patient['emergency_contact'] ?? '-') ?></p>
+                            <dt class="text-xs text-[#5C5B57]">Nama Kontak Darurat</dt>
+                            <dd class="font-bold text-[#111111] mt-0.5"><?= esc($patient['emergency_contact'] ?: '-') ?></dd>
                         </div>
                         <div>
-                            <p class="text-xs text-[#7b7b78] mb-1">Telepon Darurat</p>
-                            <p class="text-sm font-semibold text-[#111111]"><?= esc($patient['emergency_contact_phone'] ?? '-') ?></p>
+                            <dt class="text-xs text-[#5C5B57]">Telepon Darurat</dt>
+                            <dd class="font-mono-data font-bold text-[#111111] mt-0.5"><?= esc($patient['emergency_contact_phone'] ?: '-') ?></dd>
                         </div>
-                    </div>
+                    </dl>
                 </div>
             </div>
 
-            <!-- Konten Kanan: Medis & Riwayat -->
-            <div class="lg:col-span-2 space-y-6">
-                
-                <!-- Kondisi Medis Penting -->
-                <div class="bg-white rounded-[32px] p-6 shadow-sm border border-[#ebe7e1]">
-                    <h3 class="font-bold text-[#111111] text-lg mb-4 flex items-center">
-                        <span class="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center mr-2">
-                            <?= icon('medical_records', 16, 'text-red-500') ?>
-                        </span>
-                        Kondisi Medis Khusus
-                    </h3>
-                    
+            <!-- Konten Kanan -->
+            <div class="lg:col-span-2 space-y-5">
+                <section class="bg-[#FFFFFF] rounded-[24px] p-5 sm:p-6 shadow-sm border border-[#E7E2DA]">
+                    <h2 class="font-extrabold text-[#111111] text-base mb-4">Kondisi Medis Khusus</h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="bg-red-50/50 p-4 rounded-[20px] border border-red-100">
-                            <p class="text-xs text-red-600 font-bold uppercase tracking-wider mb-2">Riwayat Alergi</p>
+                        <div class="bg-red-50/70 p-4 rounded-[16px] border border-red-200">
+                            <p class="text-xs text-[#B91C1C] font-bold uppercase tracking-wider mb-1.5">Riwayat Alergi</p>
                             <p class="text-sm text-[#111111] font-medium leading-relaxed">
-                                <?= $patient['allergies'] ? esc($patient['allergies']) : '<span class="text-gray-400 italic font-normal">Tidak ada catatan alergi</span>' ?>
+                                <?= !empty($patient['allergies']) ? esc($patient['allergies']) : '<span class="text-[#5C5B57] italic font-normal">Tidak ada catatan alergi</span>' ?>
                             </p>
                         </div>
-                        <div class="bg-yellow-50/50 p-4 rounded-[20px] border border-yellow-100">
-                            <p class="text-xs text-yellow-600 font-bold uppercase tracking-wider mb-2">Penyakit Bawaan</p>
+                        <div class="bg-amber-50/70 p-4 rounded-[16px] border border-amber-200">
+                            <p class="text-xs text-amber-900 font-bold uppercase tracking-wider mb-1.5">Penyakit Bawaan</p>
                             <p class="text-sm text-[#111111] font-medium leading-relaxed">
-                                <?= $patient['pre_existing_conditions'] ? esc($patient['pre_existing_conditions']) : '<span class="text-gray-400 italic font-normal">Tidak ada catatan penyakit bawaan</span>' ?>
+                                <?= !empty($patient['pre_existing_conditions']) ? esc($patient['pre_existing_conditions']) : '<span class="text-[#5C5B57] italic font-normal">Tidak ada catatan penyakit bawaan</span>' ?>
                             </p>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <!-- Riwayat Konsultasi -->
-                <div class="bg-white rounded-[32px] shadow-sm border border-[#ebe7e1] overflow-hidden">
-                    <div class="p-6 border-b border-[#f5f1ec] flex justify-between items-center">
-                        <h3 class="font-bold text-[#111111] text-lg">Riwayat Konsultasi</h3>
-                        <span class="px-3 py-1 bg-blue-50 text-[#003E7E] rounded-full text-xs font-bold"><?= count($history) ?> Kunjungan</span>
+                <section class="bg-[#FFFFFF] rounded-[24px] shadow-sm border border-[#E7E2DA] overflow-hidden">
+                    <div class="px-5 sm:px-6 py-4 border-b border-[#E7E2DA] bg-[#F9F8F6] flex justify-between items-center">
+                        <h2 class="font-extrabold text-[#111111] text-base">Riwayat Konsultasi</h2>
+                        <span class="px-3 py-1 bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE] rounded-full text-xs font-bold"><?= count($history) ?> Kunjungan</span>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
+                        <table class="w-full text-left border-collapse min-w-[600px]">
                             <thead>
-                                <tr class="bg-[#f9f8f6] text-xs uppercase tracking-wider text-[#7b7b78]">
-                                    <th class="py-3 px-6 font-semibold">Tanggal</th>
-                                    <th class="py-3 px-6 font-semibold">Dokter</th>
-                                    <th class="py-3 px-6 font-semibold">Diagnosis & Tindak Lanjut</th>
-                                    <th class="py-3 px-6 font-semibold">Status</th>
+                                <tr class="bg-[#F9F8F6] text-[11px] uppercase tracking-wider text-[#5C5B57] border-b border-[#E7E2DA]">
+                                    <th class="py-3.5 px-5 font-bold">Tanggal &amp; Jam</th>
+                                    <th class="py-3.5 px-5 font-bold">Dokter</th>
+                                    <th class="py-3.5 px-5 font-bold">Diagnosis &amp; Tindak Lanjut</th>
+                                    <th class="py-3.5 px-5 font-bold">Status</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-[#ebe7e1]">
+                            <tbody class="divide-y divide-[#E7E2DA]">
                                 <?php if (empty($history)): ?>
                                     <tr>
-                                        <td colspan="4" class="py-8 px-6 text-center text-[#7b7b78] text-sm">Belum ada riwayat konsultasi.</td>
+                                        <td colspan="4" class="py-8 px-5 text-center text-[#5C5B57] text-sm">Belum ada riwayat konsultasi.</td>
                                     </tr>
                                 <?php else: ?>
                                     <?php foreach ($history as $appt): ?>
-                                        <tr class="hover:bg-[#f9f8f6] transition-colors">
-                                            <td class="py-4 px-6 align-middle">
-                                                <p class="text-sm font-bold text-[#111111]"><?= date('d M Y', strtotime($appt['appointment_date'])) ?></p>
-                                                <p class="text-xs text-[#7b7b78] mt-0.5"><?= date('H:i', strtotime($appt['time_slot'])) ?> WIB</p>
+                                        <tr class="hover:bg-[#F9F8F6] transition-colors">
+                                            <td class="py-4 px-5 align-middle">
+                                                <p class="text-sm font-bold text-[#111111]"><?= format_tanggal_id($appt['appointment_date']) ?></p>
+                                                <p class="font-mono-data text-xs text-[#5C5B57] mt-0.5"><?= format_waktu_wib($appt['time_slot']) ?></p>
                                             </td>
-                                            <td class="py-4 px-6 align-middle">
-                                                <p class="text-sm font-semibold text-[#111111]"><?= esc($appt['doctor_name']) ?></p>
-                                                <p class="text-xs text-[#003E7E]"><?= esc($appt['specialization']) ?></p>
+                                            <td class="py-4 px-5 align-middle">
+                                                <p class="text-sm font-bold text-[#111111]"><?= esc($appt['doctor_name']) ?></p>
+                                                <p class="text-xs font-semibold text-[#0E6F69]"><?= esc($appt['specialization']) ?></p>
                                             </td>
-                                            <td class="py-4 px-6 align-middle text-sm text-[#111111]">
-                                                <p class="font-semibold text-gray-800 mb-1"><?= $appt['diagnosis'] ? esc($appt['diagnosis']) : '<span class="text-gray-400 italic font-normal">-</span>' ?></p>
-                                                <?php if ($appt['follow_up']): ?>
-                                                    <div class="mt-2 bg-blue-50 text-blue-800 p-2 rounded-lg text-xs border border-blue-100">
-                                                        <span class="font-bold flex items-center mb-1">
-                                                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                            Tindak Lanjut
-                                                        </span>
-                                                        <?= esc($appt['follow_up']) ?>
+                                            <td class="py-4 px-5 align-middle text-sm text-[#111111]">
+                                                <p class="font-semibold"><?= !empty($appt['diagnosis']) ? esc($appt['diagnosis']) : '<span class="text-[#5C5B57] italic font-normal">-</span>' ?></p>
+                                                <?php if (!empty($appt['follow_up'])): ?>
+                                                    <div class="mt-2 bg-[#EDF4FC] text-[#003E7E] p-2 rounded-[10px] text-xs border border-[#BFDBFE]">
+                                                        <strong>Tindak Lanjut:</strong> <?= esc($appt['follow_up']) ?>
                                                     </div>
                                                 <?php endif; ?>
                                             </td>
-                                            <td class="py-4 px-6 align-middle">
-                                                <?= statusBadge($appt['status']) ?>
+                                            <td class="py-4 px-5 align-middle">
+                                                <?= statusBadge($appt['status'] ?? '') ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
@@ -153,12 +138,10 @@
                             </tbody>
                         </table>
                     </div>
-                </div>
-
+                </section>
             </div>
 
         </div>
     </div>
 </div>
-
 <?= $this->endSection() ?>

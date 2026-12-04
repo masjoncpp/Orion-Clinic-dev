@@ -1,9 +1,56 @@
+:root {
+  --orion-navy: #003E7E;
+  --orion-navy-hover: #002855;
+  --orion-navy-deep: #001A38;
+  --orion-navy-soft: #EDF4FC;
+  --orion-teal: #1BA098;
+  --orion-teal-hover: #14857D;
+  --orion-teal-text: #0E6F69;
+  --orion-teal-soft: #E8F7F6;
+
+  --surface-canvas: #F5F1EC;
+  --surface-subtle: #EBE7E1;
+  --surface-tint: #F9F8F6;
+  --surface-card: #FFFFFF;
+  --border-default: #D3CEC6;
+  --border-subtle: #E7E2DA;
+
+  --ink-primary: #111111;
+  --ink-secondary: #4A4A48;
+  --ink-muted: #5C5B57;
+  --ink-on-navy: #FFFFFF;
+  --ink-on-navy-muted: #D9E7F6;
+}
+
 * {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   box-sizing: border-box;
 }
 
-/* Legacy SPA screen toggle - kept for compatibility */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Editorial serif accent — strictly for landing hero highlight */
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Tabular mono for medical codes, invoices, timestamps & Rupiah totals */
+.font-mono-data {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Legacy SPA screen toggle */
 .screen {
   display: none;
 }
@@ -20,38 +67,69 @@
   display: none;
 }
 
-/* Card hover lift */
+/* Elevation & Cards */
+.orion-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.04), 0 6px 16px -4px rgba(0, 62, 126, 0.05);
+}
+
 .card-hover {
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease;
 }
 .card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 24px -8px rgba(0, 102, 204, 0.12),
-    0 8px 8px -4px rgba(0, 102, 204, 0.06);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px -8px rgba(0, 62, 126, 0.12),
+    0 4px 10px -2px rgba(17, 17, 17, 0.05);
 }
 
 /* Primary button */
 .btn-primary {
   background: linear-gradient(135deg, #003E7E 0%, #002855 100%);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 12px -2px rgba(0, 62, 126, 0.35);
+  color: #ffffff;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 6px 16px -4px rgba(0, 62, 126, 0.32);
 }
 .btn-primary:hover {
-  background: linear-gradient(135deg, #002855 0%, #001633 100%);
+  background: linear-gradient(135deg, #002855 0%, #001A38 100%);
   transform: translateY(-1px);
-  box-shadow: 0 8px 16px -4px rgba(0, 62, 126, 0.4);
+  box-shadow: 0 10px 20px -4px rgba(0, 62, 126, 0.38);
 }
 .btn-primary:active {
   transform: translateY(0);
 }
 
+/* Accessible focus rings across ALL interactive elements */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #003E7E;
+  outline-offset: 2px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #003E7E;
+  box-shadow: 0 0 0 3px rgba(0, 62, 126, 0.14);
+}
+
 /* Bottom nav active state */
 .nav-item {
-  transition: all 0.2s ease;
-  color: #9ca3af;
+  transition: color 0.2s ease, background-color 0.2s ease;
+  color: #5C5B57;
+  min-height: 44px;
+  min-width: 44px;
 }
 .nav-item.active {
   color: #003E7E;
+  background-color: rgba(0, 62, 126, 0.08);
 }
 .nav-item.active svg {
   stroke: #003E7E;
@@ -61,14 +139,22 @@
   font-weight: 700;
 }
 
+/* Custom payment method radio indicator */
+.payment-method-radio:checked + div .radio-ring {
+  border-color: #003E7E;
+}
+.payment-method-radio:checked + div .radio-dot {
+  opacity: 1;
+}
+
 /* Page fade in */
 .fade-in {
-  animation: fadeInUp 0.3s ease-out both;
+  animation: fadeInUp 0.26s ease-out both;
 }
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -78,61 +164,41 @@
 
 /* Slide up animation */
 .slide-up {
-  animation: slideUp 0.5s ease-out forwards;
+  animation: slideUp 0.4s ease-out both;
 }
-.slide-up-delay-1 { animation-delay: 0.1s; opacity: 0; }
-.slide-up-delay-2 { animation-delay: 0.2s; opacity: 0; }
-.slide-up-delay-3 { animation-delay: 0.3s; opacity: 0; }
-.slide-up-delay-4 { animation-delay: 0.4s; opacity: 0; }
+.slide-up-delay-1 { animation-delay: 0.08s; }
+.slide-up-delay-2 { animation-delay: 0.16s; }
+.slide-up-delay-3 { animation-delay: 0.24s; }
+.slide-up-delay-4 { animation-delay: 0.32s; }
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(14px); }
   to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Logo pulse */
-.logo-pulse {
-  animation: logoPulse 2.5s ease-in-out infinite;
-}
-@keyframes logoPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50%       { transform: scale(1.04); opacity: 0.9; }
 }
 
 /* Online status dot pulse */
 .status-online {
-  animation: statusPulse 2s infinite;
+  animation: statusPulse 2.2s infinite;
 }
 @keyframes statusPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
-  50%       { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
-}
-
-/* Focus ring */
-input:focus, textarea:focus {
-  outline: none;
-  border-color: #003E7E;
-  box-shadow: 0 0 0 3px rgba(0, 62, 126, 0.12);
-}
-
-/* View transitions */
-@view-transition {
-  navigation: auto;
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); }
+  50%      { box-shadow: 0 0 0 5px rgba(22, 163, 74, 0); }
 }
 
 /* Custom Colored Icon states */
 .nav-item .icon-nav {
-  filter: grayscale(100%) opacity(55%);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  filter: grayscale(100%) opacity(65%);
+  transition: filter 0.2s ease, transform 0.2s ease;
 }
-.nav-item.active .icon-nav, .nav-item:hover .icon-nav {
+.nav-item.active .icon-nav,
+.nav-item:hover .icon-nav {
   filter: grayscale(0%) opacity(100%);
   transform: translateY(-1px);
 }
-.nav-item.active {
-  background-color: rgba(0, 62, 126, 0.08);
-}
 
 /* Sidebar active state */
+.sidebar-nav-btn {
+  min-height: 44px;
+}
 .sidebar-nav-btn.active {
   background-color: #003E7E !important;
   color: #ffffff !important;
@@ -149,10 +215,10 @@ input:focus, textarea:focus {
 
 /* Fast slide up for bottom sheets */
 .slide-up-fast {
-  animation: slideUpFast 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideUpFast 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 @keyframes slideUpFast {
-  from { opacity: 0; transform: translateY(100%); }
+  from { opacity: 0; transform: translateY(24px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -161,6 +227,32 @@ input:focus, textarea:focus {
   background-color: #003E7E !important;
   color: #ffffff !important;
   border-color: #003E7E !important;
+}
+
+/* Skip link for keyboard accessibility */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: #003E7E;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 0 0 12px 0;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Print-friendly styles for Medical Records, Prescriptions & Invoices */
@@ -187,4 +279,3 @@ input:focus, textarea:focus {
     display: block !important;
   }
 }
-

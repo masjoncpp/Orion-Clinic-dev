@@ -1,128 +1,131 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
-<div id="schedule-screen" class="flex flex-col h-full bg-[#f5f1ec] fade-in relative">
-    
-    <div class="flex-1 overflow-y-auto pb-20 md:pb-6">
+<?php
+$days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+$hours24 = [];
+for ($h = 6; $h <= 23; $h++) {
+    $hours24[] = sprintf('%02d:00', $h);
+    if ($h < 23) {
+        $hours24[] = sprintf('%02d:30', $h);
+    }
+}
+?>
+<div id="schedule-screen" class="flex flex-col h-full bg-[#F5F1EC] fade-in relative">
+
+    <div class="flex-1 overflow-y-auto pb-24 md:pb-8">
         <!-- Header -->
-        <div class="bg-[#ffffff] px-5 py-4 border-b border-[#d3cec6] flex items-center sticky top-0 z-10 ">
-            <button onclick="window.location.href='<?= base_url('doctor/profile') ?>'"
-                class="p-2 -ml-1 rounded-[16px] hover:bg-[#f5f1ec] transition-all mr-2">
-                <svg class="w-5 h-5 text-[#626260]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <header class="bg-[#FFFFFF] px-4 sm:px-6 py-3.5 border-b border-[#D3CEC6] flex items-center sticky top-0 z-10">
+            <a href="<?= base_url('doctor/profile') ?>" aria-label="Kembali ke Profil Dokter"
+                class="w-11 h-11 -ml-1.5 rounded-[14px] hover:bg-[#F5F1EC] transition-colors mr-2 flex items-center justify-center">
+                <svg class="w-5 h-5 text-[#4A4A48]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
-            </button>
+            </a>
             <div>
-                <h1 class="text-base font-bold text-[#111111]">Atur Jadwal Praktik</h1>
+                <h1 class="text-base sm:text-lg font-extrabold text-[#111111]">Atur Jadwal Praktik</h1>
+                <p class="text-xs text-[#5C5B57] hidden sm:block">Semua jam praktik menggunakan format 24 jam WIB</p>
             </div>
-        </div>
+        </header>
 
-        <div class="p-5 max-w-2xl mx-auto">
-            
-            <?php if(session()->getFlashdata('success')): ?>
-                <div class="bg-[#4CAF50]/10 border border-[#4CAF50]/30 text-[#4CAF50] px-4 py-3 rounded-[16px] mb-5 flex items-center">
-                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span class="text-sm font-medium"><?= session()->getFlashdata('success') ?></span>
-                </div>
-            <?php endif; ?>
-
-            <div class="bg-[#ffffff] rounded-[24px] p-5 md:p-8 border border-gray-100 shadow-sm">
+        <div class="p-4 sm:p-6 max-w-2xl mx-auto">
+            <div class="bg-[#FFFFFF] rounded-[24px] p-5 md:p-7 border border-[#E7E2DA] shadow-sm">
                 <form action="<?= base_url('doctor/updateSchedule') ?>" method="POST">
-                    <div class="space-y-4">
-                        <?php 
-                        $days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-                        foreach ($days as $day): 
+                    <?= csrf_field() ?>
+                    <div class="space-y-3.5">
+                        <?php foreach ($days as $day):
                             $isActive = isset($scheduleMap[$day]);
                             $start = $isActive ? date('H:i', strtotime($scheduleMap[$day]['start_time'])) : '08:00';
                             $end = $isActive ? date('H:i', strtotime($scheduleMap[$day]['end_time'])) : '16:00';
+                            $startOptions = in_array($start, $hours24, true) ? $hours24 : array_merge([$start], $hours24);
+                            $endOptions   = in_array($end, $hours24, true) ? $hours24 : array_merge([$end], $hours24);
                         ?>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-[16px] <?= $isActive ? 'bg-[#f9f8f6] border border-[#d3cec6]' : 'bg-white border border-gray-100' ?> transition-colors hover:border-[#003E7E]/30 schedule-row">
-                            <div class="flex items-center w-full sm:w-1/3 mb-3 sm:mb-0">
-                                <label class="relative inline-flex items-center cursor-pointer mr-4">
-                                    <input type="checkbox" name="active_days[]" value="<?= $day ?>" class="sr-only peer day-toggle" <?= $isActive ? 'checked' : '' ?>>
-                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#003E7E]"></div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[16px] <?= $isActive ? 'bg-[#F9F8F6] border border-[#D3CEC6]' : 'bg-[#FFFFFF] border border-[#E7E2DA]' ?> transition-colors schedule-row">
+                            <div class="flex items-center sm:w-1/3">
+                                <label class="relative inline-flex items-center cursor-pointer mr-3.5">
+                                    <input type="checkbox" role="switch" id="toggle-<?= esc($day) ?>" name="active_days[]" value="<?= esc($day) ?>"
+                                        aria-label="Aktifkan jadwal hari <?= esc($day) ?>"
+                                        class="sr-only peer day-toggle" <?= $isActive ? 'checked' : '' ?>>
+                                    <span class="w-11 h-6 bg-[#D3CEC6] rounded-full peer peer-focus-visible:ring-2 peer-focus-visible:ring-[#003E7E] peer-focus-visible:ring-offset-2 peer-checked:bg-[#003E7E] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></span>
                                 </label>
-                                <span class="font-bold text-sm <?= $isActive ? 'text-[#111111]' : 'text-[#7b7b78]' ?> day-label"><?= $day ?></span>
+                                <label for="toggle-<?= esc($day) ?>" class="font-bold text-sm cursor-pointer <?= $isActive ? 'text-[#111111]' : 'text-[#5C5B57]' ?> day-label">
+                                    <?= esc($day) ?>
+                                </label>
                             </div>
-                            
-                            <div class="flex items-center space-x-2 w-full sm:w-2/3 time-inputs <?= $isActive ? '' : 'opacity-30 pointer-events-none' ?>">
+
+                            <div class="flex items-center gap-2 sm:w-2/3 time-inputs <?= $isActive ? '' : 'opacity-40 pointer-events-none' ?>">
                                 <div class="flex-1">
-                                    <input type="time" name="start_time[<?= $day ?>]" value="<?= $start ?>" 
-                                        class="w-full bg-[#ffffff] border border-[#d3cec6] rounded-[12px] px-3 py-2 text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#003E7E]/50 focus:border-[#003E7E] transition-all text-center font-medium">
+                                    <label for="start-<?= esc($day) ?>" class="sr-only">Jam mulai hari <?= esc($day) ?></label>
+                                    <select id="start-<?= esc($day) ?>" name="start_time[<?= esc($day) ?>]" <?= $isActive ? 'required' : '' ?>
+                                        class="w-full min-h-[42px] bg-[#FFFFFF] border border-[#D3CEC6] rounded-[12px] px-3 py-2 text-xs sm:text-sm text-[#111111] font-mono-data font-semibold">
+                                        <?php foreach ($startOptions as $opt): ?>
+                                            <option value="<?= esc($opt) ?>" <?= $opt === $start ? 'selected' : '' ?>><?= esc($opt) ?> WIB</option>
+                                        <?php endforeach; ?>
+                                    </select>
                                 </div>
-                                <span class="text-[#7b7b78] font-medium text-sm">-</span>
+                                <span class="text-[#5C5B57] font-bold text-sm" aria-hidden="true">&ndash;</span>
                                 <div class="flex-1">
-                                    <input type="time" name="end_time[<?= $day ?>]" value="<?= $end ?>" 
-                                        class="w-full bg-[#ffffff] border border-[#d3cec6] rounded-[12px] px-3 py-2 text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#003E7E]/50 focus:border-[#003E7E] transition-all text-center font-medium">
+                                    <label for="end-<?= esc($day) ?>" class="sr-only">Jam selesai hari <?= esc($day) ?></label>
+                                    <select id="end-<?= esc($day) ?>" name="end_time[<?= esc($day) ?>]" <?= $isActive ? 'required' : '' ?>
+                                        class="w-full min-h-[42px] bg-[#FFFFFF] border border-[#D3CEC6] rounded-[12px] px-3 py-2 text-xs sm:text-sm text-[#111111] font-mono-data font-semibold">
+                                        <?php foreach ($endOptions as $opt): ?>
+                                            <option value="<?= esc($opt) ?>" <?= $opt === $end ? 'selected' : '' ?>><?= esc($opt) ?> WIB</option>
+                                        <?php endforeach; ?>
+                                    </select>
                                 </div>
                             </div>
                         </div>
                         <?php endforeach; ?>
                     </div>
 
-                    <div class="mt-8">
-                        <button type="submit" class="w-full bg-[#003E7E] text-white px-8 py-3.5 rounded-[16px] font-bold text-sm hover:bg-[#002855] transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center justify-center">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                            Simpan Jadwal
+                    <div class="mt-7">
+                        <button type="submit" class="w-full min-h-[48px] btn-primary px-8 py-3.5 rounded-[16px] font-bold text-sm flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            Simpan Jadwal Praktik
                         </button>
                     </div>
                 </form>
             </div>
 
-            <!-- Info Box -->
-            <div class="mt-6 bg-[#003E7E]/5 border border-[#003E7E]/10 rounded-[24px] p-5 flex items-start">
-                <div class="w-10 h-10 bg-[#003E7E]/10 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                    <svg class="w-5 h-5 text-[#003E7E]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <div class="mt-5 bg-[#EDF4FC] border border-[#BFDBFE] rounded-[20px] p-5 flex items-start gap-3.5">
+                <div class="w-10 h-10 bg-[#FFFFFF] text-[#003E7E] rounded-full flex items-center justify-center flex-shrink-0 border border-[#BFDBFE]">
+                    <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
                 <div>
-                    <h4 class="font-bold text-[#111111] text-sm mb-1">Informasi Penjadwalan</h4>
-                    <p class="text-sm text-[#626260] leading-relaxed">
-                        Jadwal yang Anda atur di sini akan ditampilkan di profil Anda pada halaman pencarian pasien. 
-                        Pasien tidak dapat memesan jadwal konsultasi di luar hari dan jam operasional yang telah Anda aktifkan.
+                    <h2 class="font-bold text-[#003E7E] text-sm mb-1">Informasi Penjadwalan</h2>
+                    <p class="text-xs sm:text-sm text-[#4A4A48] leading-relaxed">
+                        Jadwal yang Anda aktifkan ditampilkan di kartu profil dokter pada halaman pencarian pasien. Pasien hanya dapat memesan di dalam hari dan jam praktik WIB yang aktif.
                     </p>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const toggles = document.querySelectorAll('.day-toggle');
-    
-    toggles.forEach(toggle => {
+    document.querySelectorAll('.day-toggle').forEach(toggle => {
         toggle.addEventListener('change', function() {
             const row = this.closest('.schedule-row');
             const timeInputs = row.querySelector('.time-inputs');
             const label = row.querySelector('.day-label');
-            
+            const selects = timeInputs.querySelectorAll('select');
+
             if (this.checked) {
-                row.classList.add('bg-[#f9f8f6]', 'border-[#d3cec6]');
-                row.classList.remove('bg-white', 'border-gray-100');
-                timeInputs.classList.remove('opacity-30', 'pointer-events-none');
+                row.classList.add('bg-[#F9F8F6]', 'border-[#D3CEC6]');
+                row.classList.remove('bg-[#FFFFFF]', 'border-[#E7E2DA]');
+                timeInputs.classList.remove('opacity-40', 'pointer-events-none');
                 label.classList.add('text-[#111111]');
-                label.classList.remove('text-[#7b7b78]');
-                
-                // Set required attr
-                timeInputs.querySelectorAll('input').forEach(input => input.setAttribute('required', 'required'));
+                label.classList.remove('text-[#5C5B57]');
+                selects.forEach(s => s.setAttribute('required', 'required'));
             } else {
-                row.classList.remove('bg-[#f9f8f6]', 'border-[#d3cec6]');
-                row.classList.add('bg-white', 'border-gray-100');
-                timeInputs.classList.add('opacity-30', 'pointer-events-none');
+                row.classList.remove('bg-[#F9F8F6]', 'border-[#D3CEC6]');
+                row.classList.add('bg-[#FFFFFF]', 'border-[#E7E2DA]');
+                timeInputs.classList.add('opacity-40', 'pointer-events-none');
                 label.classList.remove('text-[#111111]');
-                label.classList.add('text-[#7b7b78]');
-                
-                // Remove required attr
-                timeInputs.querySelectorAll('input').forEach(input => input.removeAttribute('required'));
+                label.classList.add('text-[#5C5B57]');
+                selects.forEach(s => s.removeAttribute('required'));
             }
         });
-        
-        // Trigger change event to set initial state correctly (required attributes)
-        if (toggle.checked) {
-            const row = toggle.closest('.schedule-row');
-            const timeInputs = row.querySelector('.time-inputs');
-            timeInputs.querySelectorAll('input').forEach(input => input.setAttribute('required', 'required'));
-        }
     });
 });
 </script>

@@ -31,13 +31,13 @@ class Patient extends BaseController
         $patient = $patientModel->where('user_id', $userId)->first();
         
         $upcoming = [];
+        $latestRecord = null;
         if ($patient) {
             $upcomingRaw = $this->appointmentModel
                 ->select('appointments.*, users.name as doctor_name, doctors.specialization, doctors.status as doctor_status')
                 ->join('doctors', 'doctors.id = appointments.doctor_id')
                 ->join('users', 'users.id = doctors.user_id')
                 ->where('patient_id', $patient['id'])
-                ->where('appointment_date >=', date('Y-m-d'))
                 ->where('appointments.status', 'confirmed')
                 ->orderBy('appointment_date', 'ASC')
                 ->orderBy('time_slot', 'ASC')
@@ -51,6 +51,11 @@ class Patient extends BaseController
                 }
                 if (count($upcoming) >= 3) break;
             }
+
+            $latestRecord = (new \App\Models\MedicalRecordModel())
+                ->where('patient_id', $patient['id'])
+                ->orderBy('created_at', 'DESC')
+                ->first();
         }
 
         $notificationModel = new \App\Models\NotificationModel();
@@ -59,10 +64,11 @@ class Patient extends BaseController
                                          ->countAllResults();
 
         return view('patient/home', [
-            'title'    => 'Beranda - Orion Clinic',
-            'doctors'  => $doctors,
-            'upcoming' => $upcoming,
-            'unread_count' => $unreadCount
+            'title'         => 'Beranda - Orion Clinic',
+            'doctors'       => $doctors,
+            'upcoming'      => $upcoming,
+            'unread_count'  => $unreadCount,
+            'latest_record' => $latestRecord,
         ]);
     }
     
@@ -92,10 +98,27 @@ class Patient extends BaseController
         $familyModel = new \App\Models\FamilyMemberModel();
         $familyMembers = $familyModel->where('user_id', $userId)->findAll();
 
+        // Blocker #3: Kirim daftar slot terisi aktif (hari ini ke depan) agar UI dapat menandai & menonaktifkannya
+        $today = date('Y-m-d');
+        $activeBookings = $this->appointmentModel
+            ->select('doctor_id, appointment_date, time_slot')
+            ->where('appointment_date >=', $today)
+            ->whereIn('status', ['unpaid', 'pending', 'confirmed'])
+            ->findAll();
+
+        $bookedSlots = [];
+        foreach ($activeBookings as $bk) {
+            $docKey = (string) $bk['doctor_id'];
+            $dateKey = (string) $bk['appointment_date'];
+            $slotHm = date('H:i', strtotime($bk['time_slot']));
+            $bookedSlots[$docKey][$dateKey][] = $slotHm;
+        }
+
         return view('patient/consultation', [
             'title'          => 'Konsultasi - Orion Clinic',
             'doctors'        => $doctors,
             'family_members' => $familyMembers,
+            'booked_slots'   => $bookedSlots,
         ]); 
     }
 
@@ -103,7 +126,7 @@ class Patient extends BaseController
     {
         $doctorId = $this->request->getPost('doctor_id');
         $reason = trim((string) ($this->request->getPost('reason') ?? 'Konsultasi Umum'));
-        $appointmentDate = $this->request->getPost('appointment_date') ?? date('Y-m-d');
+        $appointmentDate = trim((string) ($this->request->getPost('appointment_date') ?? date('Y-m-d')));
         $timeSlot = $this->request->getPost('time_slot') ?? date('H:i:s');
         $familyMemberId = $this->request->getPost('family_member_id');
         
@@ -113,6 +136,14 @@ class Patient extends BaseController
         
         if (!$patient || !$doctorId) {
             return redirect()->back()->with('error', 'Gagal membuat sesi konsultasi.');
+        }
+
+        // Blocker #3: Tolak tanggal tidak valid atau tanggal di masa lampau
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $appointmentDate) || strtotime($appointmentDate) === false) {
+            return redirect()->back()->with('error', 'Format tanggal konsultasi tidak valid.');
+        }
+        if ($appointmentDate < date('Y-m-d')) {
+            return redirect()->back()->with('error', 'Tanggal konsultasi tidak boleh di masa lampau. Silakan pilih hari ini atau tanggal berikutnya.');
         }
 
         if (!empty($familyMemberId)) {
@@ -186,22 +217,27 @@ class Patient extends BaseController
         // Generate Notification for booking
         $notificationModel = new \App\Models\NotificationModel();
         $notificationModel->insert([
-            'user_id' => $userId,
-            'title' => 'Booking Berhasil',
-            'message' => "Anda telah berhasil membuat janji temu dengan dokter pada " . date('d M Y', strtotime($appointmentDate)) . " pukul $timeSlot.",
-            'created_at' => date('Y-m-d H:i:s')
+            'user_id'    => $userId,
+            'title'      => 'Janji Temu Dibuat',
+            'message'    => 'Anda telah membuat janji temu dokter pada ' . format_tanggal_id($appointmentDate) . ' pukul ' . date('H:i', strtotime($timeInput)) . ' WIB. Silakan selesaikan pembayaran.',
+            'type'       => 'consultation',
+            'is_read'    => 0,
+            'created_at' => date('Y-m-d H:i:s'),
         ]);
 
         // Get doctor to find out consultation fee
         $doctor = $this->doctorModel->find($doctorId);
-        $fee = $doctor['consultation_fee'] ?? 0;
+        $fee = (float) ($doctor['consultation_fee'] ?? 0);
+        // Blocker #4: Simpan total (tarif konsultasi + biaya admin Rp2.500) sebagai satu nilai tersimpan di database
+        $totalAmount = $fee + ORION_ADMIN_FEE;
 
         // Create pending payment
         $paymentModel = new \App\Models\PaymentModel();
         $paymentData = [
             'appointment_id' => $appointmentId,
-            'amount' => $fee,
-            'status' => 'pending'
+            'type'           => 'consultation',
+            'amount'         => $totalAmount,
+            'status'         => 'pending',
         ];
         $paymentModel->insert($paymentData);
         $paymentId = $paymentModel->getInsertID();
@@ -235,10 +271,12 @@ class Patient extends BaseController
 
         $notificationModel = new \App\Models\NotificationModel();
         $notificationModel->insert([
-            'user_id' => $patient['user_id'],
-            'title' => 'Janji Temu Dibatalkan',
-            'message' => "Janji temu Anda pada " . date('d M Y', strtotime($appointment['appointment_date'])) . " telah dibatalkan.",
-            'created_at' => date('Y-m-d H:i:s')
+            'user_id'    => $patient['user_id'],
+            'title'      => 'Janji Temu Dibatalkan',
+            'message'    => 'Janji temu Anda pada ' . format_tanggal_id($appointment['appointment_date']) . ' telah dibatalkan.',
+            'type'       => 'consultation',
+            'is_read'    => 0,
+            'created_at' => date('Y-m-d H:i:s'),
         ]);
 
         return redirect()->back()->with('success', 'Janji temu berhasil dibatalkan.');
@@ -258,6 +296,15 @@ class Patient extends BaseController
 
         if (!$patient || !$appointment || $appointment['patient_id'] != $patient['id'] || !in_array($appointment['status'], ['unpaid', 'pending', 'confirmed'])) {
             return redirect()->back()->with('error', 'Janji temu tidak valid untuk dijadwalkan ulang.');
+        }
+
+        // Blocker #3: Tolak tanggal di masa lampau saat menjadwalkan ulang
+        $appointmentDate = trim((string) $appointmentDate);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $appointmentDate) || strtotime($appointmentDate) === false) {
+            return redirect()->back()->with('error', 'Format tanggal konsultasi tidak valid.');
+        }
+        if ($appointmentDate < date('Y-m-d')) {
+            return redirect()->back()->with('error', 'Tanggal konsultasi tidak boleh di masa lampau. Silakan pilih hari ini atau tanggal berikutnya.');
         }
 
         // Validate Schedule
@@ -304,10 +351,12 @@ class Patient extends BaseController
 
         $notificationModel = new \App\Models\NotificationModel();
         $notificationModel->insert([
-            'user_id' => $patient['user_id'],
-            'title' => 'Janji Temu Dijadwalkan Ulang',
-            'message' => "Janji temu Anda telah diubah menjadi tanggal " . date('d M Y', strtotime($appointmentDate)) . " pukul $timeSlot.",
-            'created_at' => date('Y-m-d H:i:s')
+            'user_id'    => $patient['user_id'],
+            'title'      => 'Janji Temu Dijadwalkan Ulang',
+            'message'    => 'Janji temu Anda telah diubah menjadi ' . format_tanggal_id($appointmentDate) . ' pukul ' . date('H:i', strtotime($timeInput)) . ' WIB.',
+            'type'       => 'consultation',
+            'is_read'    => 0,
+            'created_at' => date('Y-m-d H:i:s'),
         ]);
 
         return redirect()->back()->with('success', 'Janji temu berhasil dijadwalkan ulang.');
@@ -365,16 +414,18 @@ class Patient extends BaseController
             if (!$appointment) {
                 return redirect()->to('patient/history')->with('error', 'Akses pembayaran ditolak.');
             }
-            
+
+            // Blocker #6: Status pembayaran jujur — selalu Menunggu Verifikasi hingga admin memeriksa bukti bayar
             $updateData = [
-                'status' => 'paid',
+                'status'         => 'waiting_verification',
                 'payment_method' => $method,
-                'payment_date' => date('Y-m-d H:i:s')
+                'payment_date'   => date('Y-m-d H:i:s'),
             ];
 
-            // Handle File Upload if manual transfer
-            if ($method === 'manual_transfer') {
-                $file = $this->request->getFile('bukti_transfer');
+            // Handle File Upload (wajib untuk manual_transfer, opsional untuk VA/GoPay)
+            $file = $this->request->getFile('bukti_transfer');
+            $hasUploadedFile = $file && $file->getError() !== UPLOAD_ERR_NO_FILE;
+            if ($method === 'manual_transfer' || $hasUploadedFile) {
                 if ($file && $file->isValid() && !$file->hasMoved()) {
                     $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
                     $allowedExts  = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
@@ -386,7 +437,7 @@ class Patient extends BaseController
                     $file->move(FCPATH . 'uploads/payments', $newName);
                     $updateData['bukti_transfer'] = $newName;
                 } else {
-                    return redirect()->back()->with('error', 'Silakan upload bukti transfer yang valid.');
+                    return redirect()->back()->with('error', 'Silakan unggah bukti pembayaran yang valid (JPG/PNG/WEBP/PDF maks. 5MB).');
                 }
             }
 
@@ -395,58 +446,45 @@ class Patient extends BaseController
 
             $paymentModel->update($paymentId, $updateData);
 
-            // Create notification for patient
+            $isPrescription = isset($payment['type']) && $payment['type'] === 'prescription';
+            $txLabel = $isPrescription ? 'resep obat' : 'konsultasi';
             $notificationModel = new \App\Models\NotificationModel();
-            
-            if (isset($payment['type']) && $payment['type'] === 'prescription') {
+
+            // Notifikasi untuk pasien: status jujur Menunggu Verifikasi
+            $notificationModel->insert([
+                'user_id'    => $userId,
+                'title'      => 'Pembayaran Menunggu Verifikasi',
+                'message'    => "Konfirmasi pembayaran {$txLabel} Anda (" . format_rupiah($payment['amount']) . ") telah diterima dan berstatus Menunggu Verifikasi oleh admin klinik.",
+                'type'       => $isPrescription ? 'prescription' : 'consultation',
+                'is_read'    => 0,
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            // Notifikasi untuk semua admin agar segera memverifikasi pembayaran
+            $admins = (new \App\Models\UserModel())->where('role', 'admin')->findAll();
+            foreach ($admins as $adm) {
                 $notificationModel->insert([
-                    'user_id' => $userId,
-                    'title' => 'Pembayaran Resep Berhasil',
-                    'message' => 'Pembayaran obat resep Anda telah lunas. Obat sedang disiapkan oleh farmasi klinik.',
-                    'is_read' => 0,
-                    'created_at' => date('Y-m-d H:i:s')
+                    'user_id'    => $adm['id'],
+                    'title'      => 'Pembayaran Perlu Diverifikasi',
+                    'message'    => "Transaksi #{$paymentId} ({$txLabel}) sebesar " . format_rupiah($payment['amount']) . ' menunggu verifikasi admin.',
+                    'type'       => 'payment',
+                    'is_read'    => 0,
+                    'created_at' => date('Y-m-d H:i:s'),
                 ]);
-
-                $consultationModel = new \App\Models\ConsultationModel();
-                $consultation = $consultationModel->where('appointment_id', $payment['appointment_id'])->first();
-                if ($consultation) {
-                    $prescriptionModel = new \App\Models\PrescriptionModel();
-                    $prescription = $prescriptionModel->where('consultation_id', $consultation['id'])->first();
-                    if ($prescription) {
-                        $prescriptionModel->update($prescription['id'], ['status' => 'redeemed']);
-                    }
-                }
-                $db->transComplete();
-                return redirect()->to('patient/prescription')->with('success', 'Pembayaran berhasil! Obat Anda sedang dipersiapkan.');
-            } else {
-                $notificationModel->insert([
-                    'user_id' => $userId,
-                    'title' => 'Pembayaran Konsultasi Berhasil',
-                    'message' => 'Pembayaran konsultasi Anda telah lunas. Silakan menunggu dokter menyetujui sesi Anda.',
-                    'is_read' => 0,
-                    'created_at' => date('Y-m-d H:i:s')
-                ]);
-
-                $this->appointmentModel->update($payment['appointment_id'], [
-                    'status' => 'pending' // Sekarang appointment masuk antrean dokter
-                ]);
-
-                // Notify doctor
-                $doctorModel = new \App\Models\DoctorModel();
-                $doctor = $doctorModel->find($appointment['doctor_id']);
-                if ($doctor) {
-                    $notificationModel->insert([
-                        'user_id' => $doctor['user_id'],
-                        'title' => 'Permintaan Konsultasi Baru',
-                        'message' => 'Pasien telah melunasi pembayaran dan sedang menunggu Anda di ruang konsultasi.',
-                        'is_read' => 0,
-                        'created_at' => date('Y-m-d H:i:s')
-                    ]);
-                }
-
-                $db->transComplete();
-                return redirect()->to('patient/chat?id=' . $payment['appointment_id'])->with('success', 'Pembayaran berhasil! Menunggu dokter menerima konsultasi.');
             }
+
+            (new \App\Models\AuditLogModel())->insert([
+                'user_id'    => $userId,
+                'action'     => 'Konfirmasi Pembayaran',
+                'details'    => "Pasien mengirim konfirmasi pembayaran #{$paymentId} ({$txLabel}, " . payment_method_label($method) . ') — Menunggu Verifikasi admin.',
+                'ip_address' => $this->request->getIPAddress(),
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            $db->transComplete();
+
+            return redirect()->to('patient/invoice?id=' . (int) $paymentId)
+                ->with('success', 'Konfirmasi pembayaran berhasil dikirim! Status saat ini: Menunggu Verifikasi oleh admin klinik.');
         }
 
         return redirect()->back()->with('error', 'Pembayaran gagal diproses.');
@@ -473,32 +511,45 @@ class Patient extends BaseController
             return redirect()->back()->with('error', 'Konsultasi tidak ditemukan.');
         }
 
-        // Calculate cost
+        // Blocker #5: Hitung total biaya obat dari satu sumber harga (ORION_MEDICINE_UNIT_PRICE)
         $itemModel = new \App\Models\PrescriptionItemModel();
         $items = $itemModel->where('prescription_id', $prescriptionId)->findAll();
-        $cost = 0;
-        foreach ($items as $it) {
-            $cost += ($it['quantity'] * 15000);
-        }
+        $cost = calculate_prescription_cost($items);
 
         // Create pending payment for prescription
         $paymentModel = new \App\Models\PaymentModel();
-        
+
+        // Cek apakah pembayaran resep sudah dikirim & sedang Menunggu Verifikasi
+        $waiting = $paymentModel->where('appointment_id', $consultation['appointment_id'])
+                                ->where('type', 'prescription')
+                                ->where('status', 'waiting_verification')
+                                ->orderBy('id', 'DESC')
+                                ->first();
+
+        if ($waiting) {
+            return redirect()->to('patient/invoice?id=' . $waiting['id'])
+                ->with('info', 'Pembayaran resep Anda sudah dikirim dan sedang Menunggu Verifikasi admin klinik.');
+        }
+
         // Check if there's already a pending payment for this prescription
         $existing = $paymentModel->where('appointment_id', $consultation['appointment_id'])
                                  ->where('type', 'prescription')
                                  ->where('status', 'pending')
+                                 ->orderBy('id', 'DESC')
                                  ->first();
         
         if ($existing) {
+            if ((float) $existing['amount'] !== (float) $cost) {
+                $paymentModel->update($existing['id'], ['amount' => $cost]);
+            }
             return redirect()->to('patient/payment?id=' . $existing['id']);
         }
 
         $paymentData = [
             'appointment_id' => $consultation['appointment_id'],
-            'type' => 'prescription',
-            'amount' => $cost,
-            'status' => 'pending'
+            'type'           => 'prescription',
+            'amount'         => $cost,
+            'status'         => 'pending',
         ];
         
         $paymentModel->insert($paymentData);
@@ -615,7 +666,7 @@ class Patient extends BaseController
         if ($patient) {
             $prescriptionModel = new \App\Models\PrescriptionModel();
             $prescriptions = $prescriptionModel
-                ->select('prescriptions.*, users.name as doctor_name, consultations.diagnosis')
+                ->select('prescriptions.*, consultations.appointment_id, users.name as doctor_name, consultations.diagnosis')
                 ->join('consultations', 'consultations.id = prescriptions.consultation_id')
                 ->join('appointments', 'appointments.id = consultations.appointment_id')
                 ->join('doctors', 'doctors.id = appointments.doctor_id')
@@ -633,15 +684,32 @@ class Patient extends BaseController
                     $itemsByPrescription[$it['prescription_id']][] = $it;
                 }
             }
+
+            // Fetch latest prescription payments per appointment to reflect Menunggu Verifikasi accurately
+            $appointmentIds = array_values(array_unique(array_filter(array_column($prescriptions, 'appointment_id'))));
+            $rxPaymentByApt = [];
+            if (!empty($appointmentIds)) {
+                $rxPayments = (new \App\Models\PaymentModel())
+                    ->whereIn('appointment_id', $appointmentIds)
+                    ->where('type', 'prescription')
+                    ->orderBy('id', 'DESC')
+                    ->findAll();
+                foreach ($rxPayments as $rp) {
+                    if (!isset($rxPaymentByApt[$rp['appointment_id']])) {
+                        $rxPaymentByApt[$rp['appointment_id']] = $rp;
+                    }
+                }
+            }
+
             foreach ($prescriptions as &$p) {
                 $items = $itemsByPrescription[$p['id']] ?? [];
                 $p['items'] = $items;
-                $cost = 0;
-                foreach ($items as $it) {
-                    $cost += ($it['quantity'] * 15000);
-                }
-                $p['total_cost'] = $cost;
+                $p['total_cost'] = calculate_prescription_cost($items);
+                $latestPay = $rxPaymentByApt[$p['appointment_id']] ?? null;
+                $p['payment_status'] = $latestPay['status'] ?? null;
+                $p['payment_id'] = $latestPay['id'] ?? null;
             }
+            unset($p);
         }
 
         return view('patient/prescription', [
@@ -657,13 +725,15 @@ class Patient extends BaseController
         
         $history = [];
         if ($patient) {
+            // Blocker #6 & #8: Sertakan payment_status & data asli medical_records di daftar Riwayat Kesehatan
             $history = $this->appointmentModel
-                ->select('appointments.*, users.name as doctor_name, doctors.specialization, consultations.diagnosis, consultations.status as consultation_status, payments.id as payment_id')
+                ->select('appointments.*, users.name as doctor_name, doctors.specialization, consultations.diagnosis, consultations.status as consultation_status, payments.id as payment_id, payments.status as payment_status, medical_records.blood_pressure, medical_records.weight, medical_records.height, medical_records.summary as medical_summary')
                 ->join('doctors', 'doctors.id = appointments.doctor_id')
                 ->join('users', 'users.id = doctors.user_id')
                 ->join('consultations', 'consultations.appointment_id = appointments.id', 'left')
-                ->join('payments', 'payments.appointment_id = appointments.id', 'left')
-                ->where('patient_id', $patient['id'])
+                ->join('medical_records', 'medical_records.consultation_id = consultations.id', 'left')
+                ->join('payments', "payments.appointment_id = appointments.id AND payments.type = 'consultation'", 'left')
+                ->where('appointments.patient_id', $patient['id'])
                 ->orderBy('appointment_date', 'DESC')
                 ->orderBy('time_slot', 'DESC')
                 ->findAll();
@@ -717,6 +787,19 @@ class Patient extends BaseController
             $medicalRecord = (new \App\Models\MedicalRecordModel())->where('consultation_id', $consultation['id'])->first();
         }
 
+        // Blocker #3: Daftar slot terisi milik dokter terkait (kecuali janji ini sendiri) untuk modal Jadwal Ulang
+        $bookedRows = $this->appointmentModel
+            ->select('appointment_date, time_slot')
+            ->where('doctor_id', $appointment['doctor_id'])
+            ->where('id !=', $appointment['id'])
+            ->where('appointment_date >=', date('Y-m-d'))
+            ->whereIn('status', ['unpaid', 'pending', 'confirmed'])
+            ->findAll();
+        $bookedSlots = [];
+        foreach ($bookedRows as $bk) {
+            $bookedSlots[(string) $bk['appointment_date']][] = date('H:i', strtotime($bk['time_slot']));
+        }
+
         return view('patient/history_detail', [
             'title'             => 'Detail Riwayat - Orion Clinic',
             'hide_sidebar'      => true,
@@ -725,6 +808,7 @@ class Patient extends BaseController
             'prescription'      => $prescription,
             'prescriptionItems' => $prescriptionItems,
             'medicalRecord'     => $medicalRecord,
+            'booked_slots'      => $bookedSlots,
         ]);
     }
 
@@ -828,15 +912,24 @@ class Patient extends BaseController
         $userId = session()->get('user_id');
         $familyModel = new \App\Models\FamilyMemberModel();
 
+        $memberName = trim((string) $this->request->getPost('name'));
         $familyModel->insert([
             'user_id'                 => $userId,
-            'name'                    => $this->request->getPost('name'),
+            'name'                    => $memberName,
             'relation'                => $this->request->getPost('relation'),
             'date_of_birth'           => $this->request->getPost('date_of_birth'),
             'gender'                  => $this->request->getPost('gender'),
             'blood_type'              => $this->request->getPost('blood_type'),
             'allergies'               => $this->request->getPost('allergies'),
             'pre_existing_conditions' => $this->request->getPost('pre_existing_conditions')
+        ]);
+
+        (new \App\Models\AuditLogModel())->insert([
+            'user_id'    => $userId,
+            'action'     => 'Tambah Anggota Keluarga',
+            'details'    => "Pasien menambahkan anggota keluarga: {$memberName}.",
+            'ip_address' => $this->request->getIPAddress(),
+            'created_at' => date('Y-m-d H:i:s'),
         ]);
 
         return redirect()->to('patient/profile')->with('success', 'Anggota keluarga berhasil ditambahkan.');
@@ -850,6 +943,13 @@ class Patient extends BaseController
         $member = $familyModel->find($id);
         if ($member && $member['user_id'] == $userId) {
             $familyModel->delete($id);
+            (new \App\Models\AuditLogModel())->insert([
+                'user_id'    => $userId,
+                'action'     => 'Hapus Anggota Keluarga',
+                'details'    => "Pasien menghapus anggota keluarga: {$member['name']}.",
+                'ip_address' => $this->request->getIPAddress(),
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
             return redirect()->to('patient/profile')->with('success', 'Anggota keluarga berhasil dihapus.');
         }
 
@@ -869,17 +969,18 @@ class Patient extends BaseController
         }
 
         if (!$appointmentId) {
-            // Find active appointment today
             $activeAppointment = $this->appointmentModel
                 ->where('patient_id', $patient['id'])
-                ->where('appointment_date', date('Y-m-d'))
                 ->where('status', 'confirmed')
+                ->orderBy('appointment_date', 'ASC')
+                ->orderBy('time_slot', 'ASC')
                 ->first();
                 
             if ($activeAppointment) {
                 return redirect()->to('patient/chat?id=' . $activeAppointment['id']);
             }
-            return redirect()->to('patient/consultation')->with('error', 'Pilih jadwal konsultasi terlebih dahulu.');
+            return redirect()->to('patient/consultation')
+                ->with('info', 'Belum ada jadwal konsultasi berstatus Dikonfirmasi. Pilih dokter dan buat jadwal terlebih dahulu untuk memulai chat.');
         }
 
         $appointment = $this->appointmentModel
@@ -932,5 +1033,20 @@ class Patient extends BaseController
             'consultation' => $consultation
         ]);
     }
-    public function wellness()     { return view('patient/wellness',     ['title' => 'Wellness - Orion Clinic']); }
+    public function wellness()
+    {
+        $userId = session()->get('user_id');
+        $patient = (new \App\Models\PatientModel())->where('user_id', $userId)->first();
+        $latestRecord = null;
+        if ($patient) {
+            $latestRecord = (new \App\Models\MedicalRecordModel())
+                ->where('patient_id', $patient['id'])
+                ->orderBy('created_at', 'DESC')
+                ->first();
+        }
+        return view('patient/wellness', [
+            'title'         => 'Wellness - Orion Clinic',
+            'latest_record' => $latestRecord,
+        ]);
+    }
 }

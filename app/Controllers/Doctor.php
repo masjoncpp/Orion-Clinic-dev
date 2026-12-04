@@ -25,33 +25,37 @@ class Doctor extends BaseController
             return redirect()->to('/auth/login')->with('error', 'Profil dokter tidak ditemukan. Silakan hubungi admin.');
         }
 
-        // Stats
-        $today = date('Y-m-d');
+        // Stats (Finding #9: hitung pasien unik & antrean aktif secara akurat agar tidak 0 saat ada janji Dikonfirmasi)
+        $db = \Config\Database::connect();
+        $distinctPatientsRow = $db->table('appointments')
+            ->select('COUNT(DISTINCT patient_id) as total_patients')
+            ->where('doctor_id', $doctor['id'])
+            ->whereNotIn('status', ['cancelled', 'unpaid'])
+            ->get()
+            ->getRowArray();
+
         $stats = [
-            'total_today' => $this->appointmentModel->where('doctor_id', $doctor['id'])
-                                                    ->where('appointment_date', $today)
-                                                    ->countAllResults(),
-            'pending'     => $this->appointmentModel->where('doctor_id', $doctor['id'])
-                                                    ->where('status', 'pending')
-                                                    ->countAllResults(),
-            'waiting'     => $this->appointmentModel->where('doctor_id', $doctor['id'])
-                                                    ->where('appointment_date', $today)
-                                                    ->where('status', 'confirmed')
-                                                    ->countAllResults(),
-            'completed'   => $this->appointmentModel->where('doctor_id', $doctor['id'])
-                                                    ->where('appointment_date', $today)
-                                                    ->where('status', 'completed')
-                                                    ->countAllResults(),
+            'total_patients' => (int) ($distinctPatientsRow['total_patients'] ?? 0),
+            'total_today'    => (int) ($distinctPatientsRow['total_patients'] ?? 0),
+            'pending'        => $this->appointmentModel->where('doctor_id', $doctor['id'])
+                                                       ->where('status', 'pending')
+                                                       ->countAllResults(),
+            'waiting'        => $this->appointmentModel->where('doctor_id', $doctor['id'])
+                                                       ->where('status', 'confirmed')
+                                                       ->countAllResults(),
+            'completed'      => $this->appointmentModel->where('doctor_id', $doctor['id'])
+                                                       ->where('status', 'completed')
+                                                       ->countAllResults(),
         ];
 
-        // Upcoming Patients (Today's confirmed appointments)
+        // Active Confirmed Patients (ordered nearest first)
         $upcoming = $this->appointmentModel
             ->select('appointments.*, patients.id as patient_id, users.name as patient_name')
             ->join('patients', 'patients.id = appointments.patient_id')
             ->join('users', 'users.id = patients.user_id')
             ->where('appointments.doctor_id', $doctor['id'])
-            ->where('appointments.appointment_date', $today)
             ->where('appointments.status', 'confirmed')
+            ->orderBy('appointments.appointment_date', 'ASC')
             ->orderBy('appointments.time_slot', 'ASC')
             ->findAll();
 
@@ -98,7 +102,12 @@ class Doctor extends BaseController
                 ->join('patients', 'patients.id = appointments.patient_id')
                 ->join('users', 'users.id = patients.user_id')
                 ->where('appointments.doctor_id', $doctor['id'])
-                ->where('appointments.appointment_date', $today)
+                ->groupStart()
+                    ->where('appointments.appointment_date', $today)
+                    ->orWhere('appointments.status', 'confirmed')
+                ->groupEnd()
+                ->whereNotIn('appointments.status', ['pending', 'completed', 'cancelled'])
+                ->orderBy('appointment_date', 'ASC')
                 ->orderBy('time_slot', 'ASC')
                 ->findAll(),
             'upcoming_appointments' => $this->appointmentModel
@@ -472,8 +481,25 @@ class Doctor extends BaseController
         $userId = session()->get('user_id');
         $doctor = $this->doctorModel->where('user_id', $userId)->first();
         
-        if (!$doctor || !$appointmentId) {
-            return redirect()->to('doctor/consultation')->with('error', 'Pilih jadwal konsultasi terlebih dahulu.');
+        if (!$doctor) {
+            return redirect()->to('/auth/login')->with('error', 'Profil dokter tidak ditemukan.');
+        }
+
+        if (!$appointmentId) {
+            // Finding #10: Jika dokter mengklik menu Chat Pasien, arahkan langsung ke sesi Dikonfirmasi aktif jika tersedia
+            $activeAppointment = $this->appointmentModel
+                ->where('doctor_id', $doctor['id'])
+                ->where('status', 'confirmed')
+                ->orderBy('appointment_date', 'ASC')
+                ->orderBy('time_slot', 'ASC')
+                ->first();
+
+            if ($activeAppointment) {
+                return redirect()->to('doctor/chat?id=' . $activeAppointment['id']);
+            }
+
+            return redirect()->to('doctor/consultation')
+                ->with('info', 'Belum ada sesi konsultasi aktif. Terima permintaan pasien terlebih dahulu lalu klik "Masuk Chat" pada jadwal berstatus Dikonfirmasi.');
         }
 
         $appointment = $this->appointmentModel
@@ -534,7 +560,7 @@ class Doctor extends BaseController
         
         $appointment = $appointmentId ? $this->appointmentModel->find($appointmentId) : null;
         if (!$doctor || !$appointment || $appointment['doctor_id'] != $doctor['id']) {
-            return redirect()->back()->with('error', 'Invalid appointment ID');
+            return redirect()->back()->with('error', 'ID janji temu tidak valid atau akses ditolak.');
         }
         
         $db = \Config\Database::connect();

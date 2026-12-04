@@ -37,7 +37,7 @@ class Chat extends BaseController
     public function send()
     {
         if (!$this->request->isAJAX()) {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'Invalid request']);
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Permintaan tidak valid.']);
         }
 
         $userId = (int) session()->get('user_id');
@@ -47,7 +47,7 @@ class Chat extends BaseController
         $attachment = $this->request->getFile('attachment');
 
         if (!$consultationId || ($messageText === '' && (!$attachment || !$attachment->isValid()))) {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'Missing data']);
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Pesan atau lampiran wajib diisi.']);
         }
 
         // Verify consultation is active and belongs to sender
@@ -82,7 +82,7 @@ class Chat extends BaseController
             return $this->response->setJSON(['status' => 'success', 'data' => $data]);
         }
 
-        return $this->response->setJSON(['status' => 'error', 'message' => 'Failed to save message']);
+        return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal menyimpan pesan.']);
     }
 
     /**

@@ -88,18 +88,34 @@ class Pharmacy extends BaseController
 
                         if ($message != '') {
                             $notificationModel->insert([
-                                'user_id' => $patient['user_id'],
-                                'title' => 'Update Status Obat',
-                                'message' => $message,
-                                'type' => 'prescription',
-                                'is_read' => 0
+                                'user_id'    => $patient['user_id'],
+                                'title'      => 'Pembaruan Status Obat',
+                                'message'    => $message,
+                                'type'       => 'prescription',
+                                'is_read'    => 0,
+                                'created_at' => date('Y-m-d H:i:s'),
                             ]);
                         }
                     }
                 }
             }
 
-            return redirect()->back()->with('success', 'Status resep berhasil diperbarui!');
+            // Catat perubahan status resep di audit log (Finding #11)
+            $statusLabels = [
+                'preparing' => 'Sedang Disiapkan',
+                'ready'     => 'Siap Diambil',
+                'completed' => 'Selesai',
+            ];
+            $label = $statusLabels[$newStatus] ?? $newStatus;
+            (new \App\Models\AuditLogModel())->insert([
+                'user_id'    => session()->get('user_id'),
+                'action'     => 'Ubah Status Resep',
+                'details'    => "Apoteker mengubah status resep #{$prescriptionId} menjadi {$label}.",
+                'ip_address' => $this->request->getIPAddress(),
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            return redirect()->back()->with('success', 'Status resep berhasil diperbarui.');
         }
 
         return redirect()->back()->with('error', 'Resep tidak ditemukan.');

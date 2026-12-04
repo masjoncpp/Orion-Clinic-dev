@@ -218,11 +218,11 @@ class TelemedicineSeeder extends Seeder
             ]);
             $appointmentId = $db->insertID();
 
-            // Payment for appointment
+            // Payment for appointment (includes Rp2.500 admin fee stored directly)
             $db->table('payments')->insert([
                 'appointment_id' => $appointmentId,
                 'type'           => 'consultation',
-                'amount'         => 50000,
+                'amount'         => 52500,
                 'payment_method' => 'Transfer Bank (BCA)',
                 'status'         => 'paid',
                 'payment_date'   => $now,
