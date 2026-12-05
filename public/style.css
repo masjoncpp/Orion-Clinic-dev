@@ -4,7 +4,7 @@
   --orion-navy-deep: #001A38;
   --orion-navy-soft: #EDF4FC;
   --orion-teal: #1BA098;
-  --orion-teal-hover: #14857D;
+  --orion-teal-hover: #0B5A55;
   --orion-teal-text: #0E6F69;
   --orion-teal-soft: #E8F7F6;
 
@@ -32,7 +32,31 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Editorial serif accent — strictly for landing hero highlight */
+/* Base interaction cursors for native interactive controls */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+label:has(> input[type="checkbox"]:not(:disabled)),
+label:has(> input[type="radio"]:not(:disabled)),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]),
+[role="switch"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Editorial serif accent strictly for landing hero highlight */
 .font-editorial {
   font-family: "Instrument Serif", Georgia, serif;
   font-style: italic;
@@ -50,14 +74,6 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-/* Legacy SPA screen toggle */
-.screen {
-  display: none;
-}
-.screen.active {
-  display: flex;
-}
-
 /* Scrollbar hide */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -71,58 +87,77 @@ html {
 .orion-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.04), 0 6px 16px -4px rgba(0, 62, 126, 0.05);
+  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.04);
 }
 
 .card-hover {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.2s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 .card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 28px -8px rgba(0, 62, 126, 0.12),
-    0 4px 10px -2px rgba(17, 17, 17, 0.05);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -8px rgba(0, 62, 126, 0.12), 0 3px 8px -2px rgba(17, 17, 17, 0.04);
 }
 
-/* Primary button */
+/* Primary button (Navy) */
 .btn-primary {
-  background: linear-gradient(135deg, #003E7E 0%, #002855 100%);
+  background-color: #003E7E;
   color: #ffffff;
-  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 6px 16px -4px rgba(0, 62, 126, 0.32);
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 6px 16px -4px rgba(0, 62, 126, 0.28);
 }
 .btn-primary:hover {
-  background: linear-gradient(135deg, #002855 0%, #001A38 100%);
+  background-color: #002855;
   transform: translateY(-1px);
-  box-shadow: 0 10px 20px -4px rgba(0, 62, 126, 0.38);
+  box-shadow: 0 10px 20px -4px rgba(0, 62, 126, 0.34);
 }
 .btn-primary:active {
   transform: translateY(0);
 }
 
-/* Accessible focus rings across ALL interactive elements */
+/* Secondary landing CTA button (Teal, WCAG AA 6.01:1 / hover 8.05:1) */
+.btn-teal {
+  background-color: #0E6F69;
+  color: #ffffff;
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 6px 16px -4px rgba(14, 111, 105, 0.28);
+}
+.btn-teal:hover {
+  background-color: #0B5A55;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px -4px rgba(11, 90, 85, 0.34);
+}
+.btn-teal:active {
+  transform: translateY(0);
+}
+
+/* Input focus border; focus-visible stays below so keyboard outline is never hidden */
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #003E7E;
+  box-shadow: 0 0 0 3px rgba(0, 62, 126, 0.16);
+}
+
+/* Accessible high-contrast keyboard focus rings across all interactive elements */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
-[tabindex]:focus-visible {
+summary:focus-visible,
+[tabindex]:focus-visible,
+.focus-within-ring:focus-within {
   outline: 2px solid #003E7E;
   outline-offset: 2px;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: #003E7E;
-  box-shadow: 0 0 0 3px rgba(0, 62, 126, 0.14);
+/* Bottom nav active state & safe-area inset */
+.pb-safe-bottom {
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
 }
 
-/* Bottom nav active state */
 .nav-item {
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition: color 0.18s ease, background-color 0.18s ease;
   color: #5C5B57;
   min-height: 44px;
   min-width: 44px;
@@ -147,52 +182,23 @@ textarea:focus {
   opacity: 1;
 }
 
-/* Page fade in */
-.fade-in {
-  animation: fadeInUp 0.26s ease-out both;
+/* Subtle modal entrance only */
+.slide-up-fast {
+  animation: slideUpFast 0.18s ease-out forwards;
 }
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Slide up animation */
-.slide-up {
-  animation: slideUp 0.4s ease-out both;
-}
-.slide-up-delay-1 { animation-delay: 0.08s; }
-.slide-up-delay-2 { animation-delay: 0.16s; }
-.slide-up-delay-3 { animation-delay: 0.24s; }
-.slide-up-delay-4 { animation-delay: 0.32s; }
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(14px); }
+@keyframes slideUpFast {
+  from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Online status dot pulse */
-.status-online {
-  animation: statusPulse 2.2s infinite;
-}
-@keyframes statusPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); }
-  50%      { box-shadow: 0 0 0 5px rgba(22, 163, 74, 0); }
 }
 
 /* Custom Colored Icon states */
 .nav-item .icon-nav {
-  filter: grayscale(100%) opacity(65%);
-  transition: filter 0.2s ease, transform 0.2s ease;
+  filter: grayscale(100%) opacity(75%);
+  transition: filter 0.18s ease;
 }
 .nav-item.active .icon-nav,
 .nav-item:hover .icon-nav {
   filter: grayscale(0%) opacity(100%);
-  transform: translateY(-1px);
 }
 
 /* Sidebar active state */
@@ -203,7 +209,7 @@ textarea:focus {
   background-color: #003E7E !important;
   color: #ffffff !important;
   font-weight: 600;
-  box-shadow: 0 4px 12px -2px rgba(0, 62, 126, 0.25);
+  box-shadow: 0 2px 8px rgba(0, 62, 126, 0.2);
 }
 .sidebar-nav-btn.active span,
 .sidebar-nav-btn.active svg {
@@ -211,15 +217,6 @@ textarea:focus {
 }
 .sidebar-nav-btn.active .icon-nav {
   filter: brightness(0) invert(1);
-}
-
-/* Fast slide up for bottom sheets */
-.slide-up-fast {
-  animation: slideUpFast 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes slideUpFast {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* Time slot chip active state */
@@ -255,16 +252,20 @@ textarea:focus {
   }
 }
 
-/* Print-friendly styles for Medical Records, Prescriptions & Invoices */
+/* Print-friendly styles for Medical Records, Prescriptions, Transactions & Invoices */
+.print-only {
+  display: none;
+}
+
 @media print {
   body {
     background: #ffffff !important;
     color: #111111 !important;
   }
-  aside, #bottom-nav, .no-print, button, form {
+  aside, #bottom-nav, #mobile-role-drawer, .no-print, button, form {
     display: none !important;
   }
-  #app, #history-detail-screen, .overflow-y-auto, .overflow-hidden {
+  #app, main, .overflow-y-auto, .overflow-hidden {
     height: auto !important;
     overflow: visible !important;
     display: block !important;
@@ -274,6 +275,7 @@ textarea:focus {
     padding: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
+    border: none !important;
   }
   .print-only {
     display: block !important;
