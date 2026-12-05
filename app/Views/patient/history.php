@@ -48,18 +48,21 @@
                     <div class="absolute left-4 top-2 bottom-2 w-0.5 bg-[#D3CEC6]" aria-hidden="true"></div>
 
                     <?php foreach ($history as $h):
-                        $isAwaitingVerify = ($h['status'] ?? '') === 'unpaid' && ($h['payment_status'] ?? '') === 'waiting_verification';
+                        $aptStatus = strtolower((string) ($h['status'] ?? ''));
+                        $payStatus = strtolower((string) ($h['payment_status'] ?? ''));
+                        $isAwaitingVerify = $aptStatus === 'unpaid' && $payStatus === 'waiting_verification';
+                        $canContinuePayment = $aptStatus === 'unpaid' && $payStatus === 'pending' && !empty($h['payment_id']);
                         $meta = $isAwaitingVerify
-                            ? ['label' => 'Menunggu Verifikasi', 'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]', 'dot' => 'bg-[#003E7E]']
-                            : appointment_status_meta($h['status'] ?? '');
-                        $filterGroup = match ($h['status'] ?? '') {
+                            ? payment_status_meta('waiting_verification')
+                            : appointment_status_meta($aptStatus);
+                        $filterGroup = match ($aptStatus) {
                             'completed' => 'completed',
                             'cancelled' => 'cancelled',
                             default     => 'active',
                         };
                         if ($isAwaitingVerify && !empty($h['payment_id'])) {
                             $targetLink = base_url('patient/invoice?id=' . (int) $h['payment_id']);
-                        } elseif (($h['status'] ?? '') === 'unpaid' && !empty($h['payment_id'])) {
+                        } elseif ($canContinuePayment) {
                             $targetLink = base_url('patient/payment?id=' . (int) $h['payment_id']);
                         } else {
                             $targetLink = base_url('patient/historyDetail?id=' . (int) $h['id']);
@@ -107,8 +110,10 @@
                                 <div class="mt-3 pt-2.5 border-t border-[#E7E2DA] flex justify-end">
                                     <?php if ($isAwaitingVerify): ?>
                                         <span class="text-xs text-[#003E7E] font-bold">Lihat Status Verifikasi</span>
-                                    <?php elseif (($h['status'] ?? '') === 'unpaid' && !empty($h['payment_id'])): ?>
+                                    <?php elseif ($canContinuePayment): ?>
                                         <span class="text-xs text-amber-800 font-bold">Lanjutkan Pembayaran</span>
+                                    <?php elseif ($aptStatus === 'cancelled'): ?>
+                                        <span class="text-xs text-[#5C5B57] font-bold">Lihat Detail</span>
                                     <?php else: ?>
                                         <span class="text-xs text-[#003E7E] font-bold">Lihat Detail Rekam Medis</span>
                                     <?php endif; ?>

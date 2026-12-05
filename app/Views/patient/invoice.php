@@ -6,13 +6,8 @@ $adminFee = $isPrescription ? 0 : ORION_ADMIN_FEE;
 $total = (float) $payment['amount'];
 $baseConsultFee = $isPrescription ? $total : max(0, $total - $adminFee);
 $payStatus = strtolower((string) ($payment['status'] ?? 'pending'));
-$statusMap = [
-    'paid'                 => ['label' => 'Lunas', 'class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200', 'dot' => 'bg-emerald-600'],
-    'waiting_verification' => ['label' => 'Menunggu Verifikasi', 'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]', 'dot' => 'bg-[#003E7E]'],
-    'failed'               => ['label' => 'Gagal', 'class' => 'bg-red-50 text-[#B91C1C] border border-red-200', 'dot' => 'bg-[#DC2626]'],
-    'pending'              => ['label' => 'Menunggu', 'class' => 'bg-amber-50 text-amber-800 border border-amber-200', 'dot' => 'bg-amber-600'],
-];
-$statusMeta = $statusMap[$payStatus] ?? $statusMap['pending'];
+$statusMeta = payment_status_meta($payStatus);
+$verificationNote = trim((string) ($payment['verification_note'] ?? ''));
 $invoiceNo = 'INV-' . str_pad((string) $payment['id'], 5, '0', STR_PAD_LEFT);
 ?>
 <div class="h-full bg-[#F5F1EC] overflow-y-auto flex flex-col">
@@ -131,8 +126,23 @@ $invoiceNo = 'INV-' . str_pad((string) $payment['id'], 5, '0', STR_PAD_LEFT);
                 <p class="text-xs text-[#5C5B57] mt-2.5">Metode: <strong class="text-[#111111]"><?= payment_method_label($payment['payment_method'] ?? '') ?></strong></p>
                 <?php if ($payStatus === 'waiting_verification'): ?>
                     <p class="text-xs text-[#003E7E] mt-2 font-medium leading-relaxed">Konfirmasi pembayaran Anda sedang diperiksa oleh admin klinik. Status akan berubah menjadi <strong>Lunas</strong> setelah diverifikasi.</p>
+                <?php elseif ($payStatus === 'paid' && $verificationNote !== ''): ?>
+                    <div class="mt-3 p-3.5 bg-emerald-50 border border-emerald-200 rounded-[12px] text-left">
+                        <p class="text-xs font-bold text-emerald-800">Catatan verifikasi</p>
+                        <p class="text-xs text-[#111111] mt-1 leading-relaxed break-words"><?= nl2br(esc($verificationNote)) ?></p>
+                    </div>
                 <?php elseif ($payStatus === 'failed'): ?>
-                    <p class="text-xs text-[#B91C1C] mt-2 font-medium leading-relaxed">Pembayaran tidak disetujui oleh admin klinik. Silakan hubungi admin atau buat pemesanan ulang.</p>
+                    <?php if ($verificationNote !== ''): ?>
+                        <div class="mt-3 p-3.5 bg-red-50 border border-red-200 rounded-[12px] text-left">
+                            <p class="text-xs font-bold text-[#B91C1C]">Alasan penolakan</p>
+                            <p class="text-xs text-[#111111] mt-1 leading-relaxed break-words"><?= nl2br(esc($verificationNote)) ?></p>
+                        </div>
+                    <?php endif; ?>
+                    <p class="text-xs text-[#B91C1C] mt-2.5 font-medium leading-relaxed">
+                        <?= $isPrescription
+                            ? 'Pembayaran resep tidak disetujui oleh admin klinik. Silakan ajukan penebusan ulang melalui menu Resep &amp; Obat.'
+                            : 'Pembayaran konsultasi tidak disetujui oleh admin klinik. Silakan buat janji temu baru melalui menu Konsultasi.' ?>
+                    </p>
                 <?php endif; ?>
             </div>
 

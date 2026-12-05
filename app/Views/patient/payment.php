@@ -6,13 +6,7 @@ $adminFee = $isConsultation ? ORION_ADMIN_FEE : 0;
 $totalPay = (float) $payment['amount'];
 $baseConsultFee = $isConsultation ? max(0, $totalPay - $adminFee) : $totalPay;
 $payStatus = strtolower((string) ($payment['status'] ?? 'pending'));
-$statusBadgeMap = [
-    'paid'                 => ['label' => 'Lunas', 'class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200', 'dot' => 'bg-emerald-600'],
-    'waiting_verification' => ['label' => 'Menunggu Verifikasi', 'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]', 'dot' => 'bg-[#003E7E]'],
-    'failed'               => ['label' => 'Gagal', 'class' => 'bg-red-50 text-[#B91C1C] border border-red-200', 'dot' => 'bg-[#DC2626]'],
-    'pending'              => ['label' => 'Menunggu', 'class' => 'bg-amber-50 text-amber-800 border border-amber-200', 'dot' => 'bg-amber-600'],
-];
-$badgeMeta = $statusBadgeMap[$payStatus] ?? $statusBadgeMap['pending'];
+$badgeMeta = payment_status_meta($payStatus);
 ?>
 <div class="h-full bg-[#F5F1EC] overflow-y-auto">
     <header class="bg-[#FFFFFF] px-4 sm:px-6 py-3.5 border-b border-[#D3CEC6] sticky top-0 z-10 flex items-center justify-between gap-2">

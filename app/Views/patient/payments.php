@@ -1,13 +1,5 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
-<?php
-$statusMap = [
-    'paid'                 => ['label' => 'Lunas', 'class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200', 'dot' => 'bg-emerald-600'],
-    'waiting_verification' => ['label' => 'Menunggu Verifikasi', 'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]', 'dot' => 'bg-[#003E7E]'],
-    'failed'               => ['label' => 'Gagal', 'class' => 'bg-red-50 text-[#B91C1C] border border-red-200', 'dot' => 'bg-[#DC2626]'],
-    'pending'              => ['label' => 'Menunggu', 'class' => 'bg-amber-50 text-amber-800 border border-amber-200', 'dot' => 'bg-amber-600'],
-];
-?>
 <div class="flex flex-col h-full bg-[#F5F1EC]">
     <header class="bg-[#FFFFFF] px-4 sm:px-6 py-3.5 border-b border-[#D3CEC6] flex items-center sticky top-0 z-10">
         <a href="<?= base_url('patient/profile') ?>" aria-label="Kembali ke Profil"
@@ -62,7 +54,7 @@ $statusMap = [
             <div class="space-y-4" id="payments-list">
                 <?php foreach ($payments as $p):
                     $st = strtolower((string) ($p['status'] ?? 'pending'));
-                    $meta = $statusMap[$st] ?? $statusMap['pending'];
+                    $meta = payment_status_meta($st);
                     $isPrescription = ($p['type'] ?? 'consultation') === 'prescription';
                     $totalAmount = (float) $p['amount'];
                     $targetUrl = ($st === 'pending')

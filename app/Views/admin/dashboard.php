@@ -4,31 +4,6 @@
 $adminName = session()->get('name') ?? 'Administrator';
 $initial = mb_strtoupper(mb_substr($adminName, 0, 1));
 $flashError = session()->getFlashdata('error');
-
-$paymentBadgeMap = static function (string $status): array {
-    return match ($status) {
-        'paid' => [
-            'label' => 'Lunas',
-            'class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
-            'dot'   => 'bg-emerald-600',
-        ],
-        'waiting_verification' => [
-            'label' => 'Menunggu Verifikasi',
-            'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]',
-            'dot'   => 'bg-[#003E7E]',
-        ],
-        'failed' => [
-            'label' => 'Gagal',
-            'class' => 'bg-red-50 text-[#B91C1C] border border-red-200',
-            'dot'   => 'bg-[#DC2626]',
-        ],
-        default => [
-            'label' => 'Menunggu',
-            'class' => 'bg-amber-50 text-amber-800 border border-amber-200',
-            'dot'   => 'bg-amber-600',
-        ],
-    };
-};
 ?>
 <div class="h-full flex flex-col bg-[#F5F1EC] overflow-hidden fade-in">
     <header class="bg-[#FFFFFF] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 border-b border-[#D3CEC6] sticky top-0 z-10">
@@ -145,7 +120,7 @@ $paymentBadgeMap = static function (string $status): array {
                 <?php else: ?>
                     <div class="block md:hidden divide-y divide-[#E7E2DA]">
                         <?php foreach ($recentTransactions as $tx):
-                            $statusMeta = $paymentBadgeMap((string) ($tx['status'] ?? 'pending'));
+                            $statusMeta = payment_status_meta((string) ($tx['status'] ?? 'pending'));
                             $totalTx = (float) ($tx['amount'] ?? 0);
                         ?>
                             <article class="p-4 space-y-2.5">
@@ -180,7 +155,7 @@ $paymentBadgeMap = static function (string $status): array {
                             </thead>
                             <tbody class="divide-y divide-[#E7E2DA]">
                                 <?php foreach ($recentTransactions as $tx):
-                                    $statusMeta = $paymentBadgeMap((string) ($tx['status'] ?? 'pending'));
+                                    $statusMeta = payment_status_meta((string) ($tx['status'] ?? 'pending'));
                                     $totalTx = (float) ($tx['amount'] ?? 0);
                                 ?>
                                     <tr class="hover:bg-[#F9F8F6] transition-colors">

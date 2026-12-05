@@ -11,7 +11,7 @@ class PaymentModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
-    protected $allowedFields    = ['appointment_id', 'type', 'amount', 'payment_method', 'status', 'payment_date', 'bukti_transfer'];
+    protected $allowedFields    = ['appointment_id', 'type', 'amount', 'payment_method', 'status', 'payment_date', 'bukti_transfer', 'verification_note'];
     
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;

@@ -3,31 +3,6 @@
 <?php
 $flashError = session()->getFlashdata('error');
 
-$paymentBadgeMap = static function (string $status): array {
-    return match ($status) {
-        'paid' => [
-            'label' => 'Lunas',
-            'class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
-            'dot'   => 'bg-emerald-600',
-        ],
-        'waiting_verification' => [
-            'label' => 'Menunggu Verifikasi',
-            'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]',
-            'dot'   => 'bg-[#003E7E]',
-        ],
-        'failed' => [
-            'label' => 'Gagal',
-            'class' => 'bg-red-50 text-[#B91C1C] border border-red-200',
-            'dot'   => 'bg-[#DC2626]',
-        ],
-        default => [
-            'label' => 'Menunggu',
-            'class' => 'bg-amber-50 text-amber-800 border border-amber-200',
-            'dot'   => 'bg-amber-600',
-        ],
-    };
-};
-
 $statusCounts = [
     'all' => count($transactions),
     'waiting_verification' => 0,
@@ -118,11 +93,12 @@ foreach ($transactions as $tItem) {
                     <div class="block md:hidden divide-y divide-[#E7E2DA] no-print">
                         <?php foreach ($transactions as $tx):
                             $rawStatus = (string) ($tx['status'] ?? 'pending');
-                            $statusMeta = $paymentBadgeMap($rawStatus);
+                            $statusMeta = payment_status_meta($rawStatus);
                             $isCons = ($tx['type'] ?? 'consultation') === 'consultation';
                             $totalTx = (float) ($tx['amount'] ?? 0);
                             $typeLabel = tx_type_label($tx['type'] ?? '');
                             $canVerify = in_array($rawStatus, ['waiting_verification', 'pending'], true);
+                            $vNote = trim((string) ($tx['verification_note'] ?? ''));
                         ?>
                             <article class="admin-tx-item p-4 space-y-3" data-tx-status="<?= esc($rawStatus) ?>">
                                 <div class="flex items-start justify-between gap-2">
@@ -153,6 +129,14 @@ foreach ($transactions as $tItem) {
                                             <?php endif; ?>
                                         </div>
                                     </div>
+                                    <?php if ($vNote !== '' && in_array($rawStatus, ['paid', 'failed'], true)): ?>
+                                        <div class="pt-2 border-t border-[#E7E2DA]">
+                                            <p class="font-bold <?= $rawStatus === 'failed' ? 'text-[#B91C1C]' : 'text-emerald-800' ?>">
+                                                <?= $rawStatus === 'failed' ? 'Alasan penolakan' : 'Catatan verifikasi' ?>
+                                            </p>
+                                            <p class="text-[#111111] mt-0.5 leading-relaxed break-words"><?= esc($vNote) ?></p>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                                 <?php if (!empty($tx['bukti_transfer'])): ?>
                                     <a href="<?= base_url('uploads/payments/' . $tx['bukti_transfer']) ?>" target="_blank" rel="noopener noreferrer"
@@ -214,11 +198,12 @@ foreach ($transactions as $tItem) {
                             <tbody class="divide-y divide-[#E7E2DA]">
                                 <?php foreach ($transactions as $tx):
                                     $rawStatus = (string) ($tx['status'] ?? 'pending');
-                                    $statusMeta = $paymentBadgeMap($rawStatus);
+                                    $statusMeta = payment_status_meta($rawStatus);
                                     $isCons = ($tx['type'] ?? 'consultation') === 'consultation';
                                     $totalTx = (float) ($tx['amount'] ?? 0);
                                     $typeLabel = tx_type_label($tx['type'] ?? '');
                                     $canVerify = in_array($rawStatus, ['waiting_verification', 'pending'], true);
+                                    $vNote = trim((string) ($tx['verification_note'] ?? ''));
                                 ?>
                                     <tr class="admin-tx-item hover:bg-[#F9F8F6] transition-colors" data-tx-status="<?= esc($rawStatus) ?>">
                                         <td class="py-4 px-5 align-middle font-mono-data text-xs text-[#5C5B57] whitespace-nowrap">
@@ -237,6 +222,12 @@ foreach ($transactions as $tItem) {
                                                     class="inline-flex items-center min-h-[36px] text-xs text-[#003E7E] font-bold underline mt-0.5 no-print">
                                                     Lihat Bukti Transfer
                                                 </a>
+                                            <?php endif; ?>
+                                            <?php if ($vNote !== '' && in_array($rawStatus, ['paid', 'failed'], true)): ?>
+                                                <p class="mt-1.5 text-xs leading-relaxed break-words max-w-xs <?= $rawStatus === 'failed' ? 'text-[#B91C1C]' : 'text-emerald-800' ?>">
+                                                    <strong><?= $rawStatus === 'failed' ? 'Alasan penolakan:' : 'Catatan verifikasi:' ?></strong>
+                                                    <span class="text-[#111111]"><?= esc($vNote) ?></span>
+                                                </p>
                                             <?php endif; ?>
                                         </td>
                                         <td class="py-4 px-5 align-middle">

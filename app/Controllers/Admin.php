@@ -203,7 +203,9 @@ class Admin extends BaseController
     public function verifyTransaction()
     {
         $paymentId = $this->request->getPost('payment_id');
-        $status = $this->request->getPost('status');
+        $status = (string) $this->request->getPost('status');
+        $reason = trim((string) $this->request->getPost('reason'));
+
         if (!in_array($status, ['paid', 'failed'], true)) {
             return redirect()->back()->with('error', 'Status transaksi tidak valid.');
         }
@@ -214,12 +216,24 @@ class Admin extends BaseController
             return redirect()->back()->with('error', 'Transaksi tidak ditemukan.');
         }
 
+        if ($status === 'failed') {
+            if (mb_strlen($reason) < 3) {
+                return redirect()->back()->with('error', 'Alasan penolakan wajib diisi minimal 3 karakter.');
+            }
+            if (mb_strlen($reason) > 500) {
+                return redirect()->back()->with('error', 'Alasan penolakan maksimal 500 karakter.');
+            }
+        } elseif ($reason !== '' && mb_strlen($reason) > 500) {
+            return redirect()->back()->with('error', 'Catatan verifikasi maksimal 500 karakter.');
+        }
+
         $db = \Config\Database::connect();
         $db->transStart();
 
         $paymentModel->update($paymentId, [
-            'status'       => $status,
-            'payment_date' => $status === 'paid' ? ($payment['payment_date'] ?: date('Y-m-d H:i:s')) : $payment['payment_date'],
+            'status'            => $status,
+            'payment_date'      => $status === 'paid' ? ($payment['payment_date'] ?: date('Y-m-d H:i:s')) : $payment['payment_date'],
+            'verification_note' => $reason !== '' ? $reason : null,
         ]);
 
         $appointmentModel = new AppointmentModel();
@@ -228,8 +242,13 @@ class Admin extends BaseController
         $patient = $appointment ? $patientModel->find($appointment['patient_id']) : null;
         $notificationModel = new \App\Models\NotificationModel();
 
+        $isPrescription = ($payment['type'] ?? 'consultation') === 'prescription';
+        $anomalyMsg = null;
+
         if ($appointment && $status === 'paid') {
-            if (($payment['type'] ?? 'consultation') === 'prescription') {
+            $noteSuffix = $reason !== '' ? " Catatan verifikasi: {$reason}" : '';
+
+            if ($isPrescription) {
                 $consultation = (new \App\Models\ConsultationModel())->where('appointment_id', $appointment['id'])->first();
                 if ($consultation) {
                     $rxModel = new \App\Models\PrescriptionModel();
@@ -246,19 +265,21 @@ class Admin extends BaseController
                     $notificationModel->insert([
                         'user_id'    => $patient['user_id'],
                         'title'      => 'Pembayaran Resep Lunas',
-                        'message'    => 'Pembayaran resep obat Anda telah diverifikasi Lunas oleh admin. Pesanan telah masuk antrean farmasi klinik.',
+                        'message'    => 'Pembayaran resep obat Anda telah diverifikasi Lunas oleh admin. Pesanan telah masuk antrean farmasi klinik.' . $noteSuffix,
                         'type'       => 'prescription',
                         'is_read'    => 0,
                         'created_at' => date('Y-m-d H:i:s'),
                     ]);
                 }
             } else {
-                $appointmentModel->update($appointment['id'], ['status' => 'pending']);
+                if (strtolower((string) ($appointment['status'] ?? '')) === 'unpaid') {
+                    $appointmentModel->update($appointment['id'], ['status' => 'pending']);
+                }
                 if ($patient) {
                     $notificationModel->insert([
                         'user_id'    => $patient['user_id'],
                         'title'      => 'Pembayaran Konsultasi Lunas',
-                        'message'    => 'Pembayaran konsultasi Anda telah diverifikasi Lunas oleh admin. Menunggu dokter menerima sesi Anda.',
+                        'message'    => 'Pembayaran konsultasi Anda telah diverifikasi Lunas oleh admin. Menunggu dokter menerima sesi Anda.' . $noteSuffix,
                         'type'       => 'consultation',
                         'is_read'    => 0,
                         'created_at' => date('Y-m-d H:i:s'),
@@ -276,23 +297,59 @@ class Admin extends BaseController
                     ]);
                 }
             }
-        } elseif ($appointment && $status === 'failed' && $patient) {
-            $notificationModel->insert([
-                'user_id'    => $patient['user_id'],
-                'title'      => 'Pembayaran Ditolak',
-                'message'    => "Pembayaran #{$paymentId} tidak dapat diverifikasi oleh admin. Silakan periksa bukti bayar Anda atau hubungi klinik.",
-                'type'       => 'payment',
-                'is_read'    => 0,
-                'created_at' => date('Y-m-d H:i:s'),
-            ]);
+        } elseif ($appointment && $status === 'failed') {
+            $aptStatus = strtolower((string) ($appointment['status'] ?? ''));
+
+            if (!$isPrescription) {
+                if ($aptStatus === 'unpaid') {
+                    $appointmentModel->update($appointment['id'], ['status' => 'cancelled']);
+                } elseif (in_array($aptStatus, ['pending', 'confirmed', 'completed'], true)) {
+                    $anomalyMsg = "Anomali: janji temu #{$appointment['id']} sudah berstatus {$aptStatus} sehingga tidak dibatalkan otomatis.";
+                    log_message('warning', 'Admin::verifyTransaction anomaly on payment #{pid}: {msg}', [
+                        'pid' => $paymentId,
+                        'msg' => $anomalyMsg,
+                    ]);
+                }
+            }
+
+            if ($patient) {
+                if ($isPrescription) {
+                    $notificationModel->insert([
+                        'user_id'    => $patient['user_id'],
+                        'title'      => 'Pembayaran Resep Ditolak',
+                        'message'    => "Pembayaran resep #{$paymentId} ditolak oleh admin. Alasan penolakan: {$reason}. Silakan ajukan penebusan ulang melalui menu Resep & Obat.",
+                        'type'       => 'prescription',
+                        'is_read'    => 0,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                } else {
+                    $guidance = $aptStatus === 'unpaid'
+                        ? 'Janji temu terkait telah dibatalkan, silakan buat janji temu baru melalui menu Konsultasi.'
+                        : 'Silakan hubungi admin klinik untuk tindak lanjut.';
+                    $notificationModel->insert([
+                        'user_id'    => $patient['user_id'],
+                        'title'      => 'Pembayaran Ditolak',
+                        'message'    => "Pembayaran #{$paymentId} ditolak oleh admin. Alasan penolakan: {$reason}. {$guidance}",
+                        'type'       => 'payment',
+                        'is_read'    => 0,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            }
         }
 
         $db->transComplete();
 
         $statusLabel = $status === 'paid' ? 'Lunas' : 'Gagal';
-        $this->logAction('Verifikasi Transaksi', "Admin mengubah status transaksi #{$paymentId} menjadi {$statusLabel}.");
+        if ($status === 'paid') {
+            $auditDetail = "Admin mengubah status transaksi #{$paymentId} menjadi {$statusLabel}." . ($reason !== '' ? " Catatan verifikasi: {$reason}" : '');
+        } else {
+            $auditDetail = "Admin mengubah status transaksi #{$paymentId} menjadi {$statusLabel}. Alasan penolakan: {$reason}" . ($anomalyMsg ? " ({$anomalyMsg})" : '');
+        }
+        $this->logAction('Verifikasi Transaksi', $auditDetail);
 
-        return redirect()->back()->with('success', "Status transaksi berhasil diubah menjadi {$statusLabel}.");
+        $flashMsg = "Status transaksi berhasil diubah menjadi {$statusLabel}." . ($anomalyMsg ? " Perhatian: {$anomalyMsg}" : '');
+        return redirect()->back()->with('success', $flashMsg);
     }
 
     public function verifyDoctor()

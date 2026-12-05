@@ -476,7 +476,7 @@ class Patient extends BaseController
             (new \App\Models\AuditLogModel())->insert([
                 'user_id'    => $userId,
                 'action'     => 'Konfirmasi Pembayaran',
-                'details'    => "Pasien mengirim konfirmasi pembayaran #{$paymentId} ({$txLabel}, " . payment_method_label($method) . ') — Menunggu Verifikasi admin.',
+                'details'    => "Pasien mengirim konfirmasi pembayaran #{$paymentId} ({$txLabel}, " . payment_method_label($method) . '): Menunggu Verifikasi admin.',
                 'ip_address' => $this->request->getIPAddress(),
                 'created_at' => date('Y-m-d H:i:s'),
             ]);

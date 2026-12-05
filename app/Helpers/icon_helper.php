@@ -171,18 +171,18 @@ if (!function_exists('payment_status_meta')) {
             ],
             'waiting_verification' => [
                 'label' => 'Menunggu Verifikasi',
-                'class' => 'bg-amber-50 text-amber-800 border border-amber-200',
-                'dot'   => 'bg-amber-600',
+                'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]',
+                'dot'   => 'bg-[#003E7E]',
             ],
             'failed' => [
                 'label' => 'Gagal',
-                'class' => 'bg-red-50 text-red-700 border border-red-200',
-                'dot'   => 'bg-red-600',
+                'class' => 'bg-red-50 text-[#B91C1C] border border-red-200',
+                'dot'   => 'bg-[#DC2626]',
             ],
             default => [
-                'label' => 'Menunggu Pembayaran',
-                'class' => 'bg-[#F5F1EC] text-[#4A4A48] border border-[#D3CEC6]',
-                'dot'   => 'bg-[#5C5B57]',
+                'label' => 'Menunggu',
+                'class' => 'bg-amber-50 text-amber-800 border border-amber-200',
+                'dot'   => 'bg-amber-600',
             ],
         };
     }
