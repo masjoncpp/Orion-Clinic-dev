@@ -64,11 +64,26 @@
             </div>
         </section>
 
-        <?php if ($consultation && !empty($consultation['diagnosis'])): ?>
+        <?php
+        $hasVitals = !empty($medicalRecord) && (
+            !empty($medicalRecord['blood_pressure']) ||
+            !empty($medicalRecord['weight']) ||
+            !empty($medicalRecord['height'])
+        );
+        $hasMedSummary = !empty($medicalRecord['summary']);
+        $hasMedicalSection = $hasVitals || $hasMedSummary || (
+            !empty($consultation) && (
+                !empty($consultation['diagnosis']) ||
+                !empty($consultation['doctor_notes']) ||
+                !empty($consultation['follow_up'])
+            )
+        );
+        ?>
+        <?php if ($hasMedicalSection): ?>
         <section class="bg-[#FFFFFF] rounded-[24px] p-5 orion-card mb-4 space-y-4">
             <h2 class="font-bold text-[#111111] text-base">Catatan Medis Dokter</h2>
 
-            <?php if (!empty($medicalRecord) && ($medicalRecord['blood_pressure'] || $medicalRecord['weight'] || $medicalRecord['height'])): ?>
+            <?php if ($hasVitals): ?>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="p-3.5 bg-[#F9F8F6] rounded-[16px] border border-[#E7E2DA]">
                     <p class="text-xs font-semibold text-[#5C5B57]">Tekanan Darah</p>
@@ -85,18 +100,27 @@
             </div>
             <?php endif; ?>
 
+            <?php if (!empty($consultation['diagnosis'])): ?>
             <div>
                 <h3 class="text-xs font-bold text-[#4A4A48] mb-1.5">Diagnosis</h3>
                 <div class="p-3.5 bg-[#F9F8F6] rounded-[16px] border border-[#E7E2DA]">
                     <p class="text-sm font-semibold text-[#111111]"><?= esc($consultation['diagnosis']) ?></p>
                 </div>
             </div>
+            <?php endif; ?>
 
             <?php if (!empty($consultation['doctor_notes'])): ?>
             <div>
                 <h3 class="text-xs font-bold text-[#4A4A48] mb-1.5">Catatan Tambahan</h3>
                 <div class="p-3.5 bg-[#F9F8F6] rounded-[16px] border border-[#E7E2DA]">
                     <p class="text-sm text-[#111111] leading-relaxed"><?= nl2br(esc($consultation['doctor_notes'])) ?></p>
+                </div>
+            </div>
+            <?php elseif ($hasMedSummary && empty($consultation['diagnosis'])): ?>
+            <div>
+                <h3 class="text-xs font-bold text-[#4A4A48] mb-1.5">Ringkasan Rekam Medis</h3>
+                <div class="p-3.5 bg-[#F9F8F6] rounded-[16px] border border-[#E7E2DA]">
+                    <p class="text-sm text-[#111111] leading-relaxed"><?= nl2br(esc($medicalRecord['summary'])) ?></p>
                 </div>
             </div>
             <?php endif; ?>

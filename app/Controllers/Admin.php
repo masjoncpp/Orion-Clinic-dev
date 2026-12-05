@@ -406,11 +406,12 @@ class Admin extends BaseController
 
         $appointmentModel = new AppointmentModel();
         $history = $appointmentModel
-            ->select('appointments.*, users.name as doctor_name, doctors.specialization, consultations.diagnosis, consultations.follow_up, consultations.status as consultation_status')
+            ->select('appointments.*, users.name as doctor_name, doctors.specialization, consultations.diagnosis, consultations.follow_up, consultations.status as consultation_status, medical_records.blood_pressure, medical_records.weight, medical_records.height, medical_records.summary as medical_summary')
             ->join('doctors', 'doctors.id = appointments.doctor_id')
             ->join('users', 'users.id = doctors.user_id')
             ->join('consultations', 'consultations.appointment_id = appointments.id', 'left')
-            ->where('patient_id', $id)
+            ->join('medical_records', 'medical_records.consultation_id = consultations.id', 'left')
+            ->where('appointments.patient_id', $id)
             ->orderBy('appointment_date', 'DESC')
             ->orderBy('time_slot', 'DESC')
             ->findAll();

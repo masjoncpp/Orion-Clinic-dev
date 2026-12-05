@@ -259,12 +259,14 @@ class Doctor extends BaseController
 
         // Fetch completed appointments for this patient with this doctor
         $history = $this->appointmentModel
-            ->select('appointments.*, consultations.diagnosis, consultations.status as consultation_status')
+            ->select('appointments.*, consultations.diagnosis, consultations.doctor_notes, consultations.follow_up, consultations.status as consultation_status, medical_records.blood_pressure, medical_records.weight, medical_records.height, medical_records.summary as medical_summary')
             ->join('consultations', 'consultations.appointment_id = appointments.id', 'left')
+            ->join('medical_records', 'medical_records.consultation_id = consultations.id', 'left')
             ->where('appointments.patient_id', $patient['id'])
             ->where('appointments.doctor_id', $doctor['id'])
             ->where('appointments.status', 'completed')
             ->orderBy('appointment_date', 'DESC')
+            ->orderBy('time_slot', 'DESC')
             ->findAll();
 
         return view('doctor/patient_history', [
@@ -302,13 +304,15 @@ class Doctor extends BaseController
             ->where('patients.id', $patientId)
             ->first();
 
-        // Fetch medical history for this patient (all history, even from other doctors if relevant, or maybe just from this clinic)
+        // Fetch medical history for this patient; medical_records hanya di-join untuk konsultasi dokter yang sedang login
+        $loggedDoctorId = (int) $doctor['id'];
         $history = $this->appointmentModel
-            ->select('appointments.*, users.name as doctor_name, doctors.specialization, consultations.diagnosis, consultations.follow_up, consultations.status as consultation_status')
+            ->select('appointments.*, users.name as doctor_name, doctors.specialization, consultations.diagnosis, consultations.follow_up, consultations.status as consultation_status, medical_records.blood_pressure, medical_records.weight, medical_records.height, medical_records.summary as medical_summary')
             ->join('doctors', 'doctors.id = appointments.doctor_id')
             ->join('users', 'users.id = doctors.user_id')
             ->join('consultations', 'consultations.appointment_id = appointments.id', 'left')
-            ->where('patient_id', $patientId)
+            ->join('medical_records', "medical_records.consultation_id = consultations.id AND appointments.doctor_id = {$loggedDoctorId}", 'left')
+            ->where('appointments.patient_id', $patientId)
             ->orderBy('appointment_date', 'DESC')
             ->orderBy('time_slot', 'DESC')
             ->findAll();

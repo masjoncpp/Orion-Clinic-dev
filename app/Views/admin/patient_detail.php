@@ -111,7 +111,10 @@ $flashError = session()->getFlashdata('error');
                             </div>
                         <?php else: ?>
                             <div class="block md:hidden divide-y divide-[#E7E2DA]">
-                                <?php foreach ($history as $appt): ?>
+                                <?php foreach ($history as $appt):
+                                    $hasVitals = !empty($appt['blood_pressure']) || !empty($appt['weight']) || !empty($appt['height']);
+                                    $hasSummary = !empty($appt['medical_summary']);
+                                ?>
                                     <article class="p-4 space-y-2.5">
                                         <div class="flex items-start justify-between gap-2">
                                             <div class="min-w-0">
@@ -128,6 +131,25 @@ $flashError = session()->getFlashdata('error');
                                             <p class="text-[#111111] font-semibold">
                                                 <?= !empty($appt['diagnosis']) ? esc($appt['diagnosis']) : '<span class="text-[#5C5B57] italic font-normal">Belum ada catatan diagnosis</span>' ?>
                                             </p>
+                                            <?php if ($hasVitals || $hasSummary): ?>
+                                                <div class="pt-2 border-t border-[#E7E2DA] space-y-1.5">
+                                                    <div class="flex flex-wrap items-center gap-1.5 font-mono-data text-[11px] text-[#111111]">
+                                                        <span class="font-sans font-bold text-[#0E6F69]">Rekam Medis:</span>
+                                                        <?php if (!empty($appt['blood_pressure'])): ?>
+                                                            <span class="bg-[#FFFFFF] border border-[#E7E2DA] px-2 py-0.5 rounded-[10px]">TD <?= esc($appt['blood_pressure']) ?> mmHg</span>
+                                                        <?php endif; ?>
+                                                        <?php if (!empty($appt['weight'])): ?>
+                                                            <span class="bg-[#FFFFFF] border border-[#E7E2DA] px-2 py-0.5 rounded-[10px]">BB <?= esc($appt['weight']) ?> kg</span>
+                                                        <?php endif; ?>
+                                                        <?php if (!empty($appt['height'])): ?>
+                                                            <span class="bg-[#FFFFFF] border border-[#E7E2DA] px-2 py-0.5 rounded-[10px]">TB <?= esc($appt['height']) ?> cm</span>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                    <?php if ($hasSummary): ?>
+                                                        <p class="text-xs text-[#4A4A48] leading-relaxed break-words"><?= esc($appt['medical_summary']) ?></p>
+                                                    <?php endif; ?>
+                                                </div>
+                                            <?php endif; ?>
                                             <?php if (!empty($appt['follow_up'])): ?>
                                                 <div class="mt-2 bg-[#EDF4FC] text-[#003E7E] p-2.5 rounded-[12px] text-xs border border-[#BFDBFE]">
                                                     <strong>Tindak Lanjut:</strong> <?= esc($appt['follow_up']) ?>
@@ -149,7 +171,10 @@ $flashError = session()->getFlashdata('error');
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-[#E7E2DA]">
-                                        <?php foreach ($history as $appt): ?>
+                                        <?php foreach ($history as $appt):
+                                            $hasVitals = !empty($appt['blood_pressure']) || !empty($appt['weight']) || !empty($appt['height']);
+                                            $hasSummary = !empty($appt['medical_summary']);
+                                        ?>
                                             <tr class="hover:bg-[#F9F8F6] transition-colors">
                                                 <td class="py-4 px-5 align-middle">
                                                     <p class="text-sm font-bold text-[#111111]"><?= format_tanggal_id($appt['appointment_date']) ?></p>
@@ -161,6 +186,25 @@ $flashError = session()->getFlashdata('error');
                                                 </td>
                                                 <td class="py-4 px-5 align-middle text-sm text-[#111111]">
                                                     <p class="font-semibold"><?= !empty($appt['diagnosis']) ? esc($appt['diagnosis']) : '<span class="text-[#5C5B57] italic font-normal">-</span>' ?></p>
+                                                    <?php if ($hasVitals || $hasSummary): ?>
+                                                        <div class="mt-2 p-2.5 bg-[#F9F8F6] rounded-[12px] border border-[#E7E2DA] space-y-1">
+                                                            <div class="flex flex-wrap items-center gap-1.5 font-mono-data text-[11px] text-[#111111]">
+                                                                <span class="font-sans font-bold text-[#0E6F69]">Rekam Medis:</span>
+                                                                <?php if (!empty($appt['blood_pressure'])): ?>
+                                                                    <span class="bg-[#FFFFFF] border border-[#E7E2DA] px-2 py-0.5 rounded-[10px]">TD <?= esc($appt['blood_pressure']) ?> mmHg</span>
+                                                                <?php endif; ?>
+                                                                <?php if (!empty($appt['weight'])): ?>
+                                                                    <span class="bg-[#FFFFFF] border border-[#E7E2DA] px-2 py-0.5 rounded-[10px]">BB <?= esc($appt['weight']) ?> kg</span>
+                                                                <?php endif; ?>
+                                                                <?php if (!empty($appt['height'])): ?>
+                                                                    <span class="bg-[#FFFFFF] border border-[#E7E2DA] px-2 py-0.5 rounded-[10px]">TB <?= esc($appt['height']) ?> cm</span>
+                                                                <?php endif; ?>
+                                                            </div>
+                                                            <?php if ($hasSummary): ?>
+                                                                <p class="text-xs text-[#4A4A48] leading-relaxed break-words"><?= esc($appt['medical_summary']) ?></p>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                    <?php endif; ?>
                                                     <?php if (!empty($appt['follow_up'])): ?>
                                                         <div class="mt-2 bg-[#EDF4FC] text-[#003E7E] p-2.5 rounded-[12px] text-xs border border-[#BFDBFE]">
                                                             <strong>Tindak Lanjut:</strong> <?= esc($appt['follow_up']) ?>

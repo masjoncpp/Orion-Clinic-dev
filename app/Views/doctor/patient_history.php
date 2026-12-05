@@ -70,7 +70,10 @@
                 </div>
             <?php else: ?>
                 <div class="space-y-4">
-                    <?php foreach ($history as $h): ?>
+                    <?php foreach ($history as $h):
+                        $hasVitals = !empty($h['blood_pressure']) || !empty($h['weight']) || !empty($h['height']);
+                        $hasSummary = !empty($h['medical_summary']);
+                    ?>
                         <article class="bg-[#FFFFFF] rounded-[24px] p-5 orion-card card-hover">
                             <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
                                 <div>
@@ -80,12 +83,35 @@
                                 <?= statusBadge($h['status'] ?? 'completed') ?>
                             </div>
 
-                            <div class="bg-[#F9F8F6] p-3.5 rounded-[16px] border border-[#E7E2DA] mb-4">
-                                <p class="text-xs text-[#5C5B57] mb-1">Keluhan Utama:</p>
-                                <p class="text-sm font-medium text-[#111111] break-words"><?= esc($h['reason']) ?></p>
+                            <div class="bg-[#F9F8F6] p-3.5 rounded-[16px] border border-[#E7E2DA] mb-4 space-y-2.5">
+                                <div>
+                                    <p class="text-xs text-[#5C5B57] mb-1">Keluhan Utama:</p>
+                                    <p class="text-sm font-medium text-[#111111] break-words"><?= esc($h['reason']) ?></p>
+                                </div>
                                 <?php if (!empty($h['diagnosis'])): ?>
-                                    <p class="text-xs text-[#5C5B57] mt-3 mb-1">Diagnosis:</p>
-                                    <p class="text-sm font-bold text-[#003E7E] break-words"><?= esc($h['diagnosis']) ?></p>
+                                    <div>
+                                        <p class="text-xs text-[#5C5B57] mb-1">Diagnosis:</p>
+                                        <p class="text-sm font-bold text-[#003E7E] break-words"><?= esc($h['diagnosis']) ?></p>
+                                    </div>
+                                <?php endif; ?>
+                                <?php if ($hasVitals || $hasSummary): ?>
+                                    <div class="pt-2.5 border-t border-[#E7E2DA] space-y-1.5">
+                                        <div class="flex flex-wrap items-center gap-2 text-xs font-mono-data text-[#111111]">
+                                            <span class="font-sans font-bold text-[#0E6F69]">Rekam Medis:</span>
+                                            <?php if (!empty($h['blood_pressure'])): ?>
+                                                <span class="bg-[#FFFFFF] border border-[#E7E2DA] px-2.5 py-0.5 rounded-[12px]">TD <?= esc($h['blood_pressure']) ?> mmHg</span>
+                                            <?php endif; ?>
+                                            <?php if (!empty($h['weight'])): ?>
+                                                <span class="bg-[#FFFFFF] border border-[#E7E2DA] px-2.5 py-0.5 rounded-[12px]">BB <?= esc($h['weight']) ?> kg</span>
+                                            <?php endif; ?>
+                                            <?php if (!empty($h['height'])): ?>
+                                                <span class="bg-[#FFFFFF] border border-[#E7E2DA] px-2.5 py-0.5 rounded-[12px]">TB <?= esc($h['height']) ?> cm</span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <?php if ($hasSummary): ?>
+                                            <p class="text-xs text-[#4A4A48] leading-relaxed break-words"><?= esc($h['medical_summary']) ?></p>
+                                        <?php endif; ?>
+                                    </div>
                                 <?php endif; ?>
                             </div>
 
