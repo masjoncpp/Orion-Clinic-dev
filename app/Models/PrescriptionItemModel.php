@@ -12,7 +12,7 @@ class PrescriptionItemModel extends Model
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
-    protected $allowedFields    = ['prescription_id', 'medicine_name', 'dosage', 'frequency', 'duration', 'quantity'];
+    protected $allowedFields    = ['prescription_id', 'medicine_name', 'dosage', 'frequency', 'duration', 'quantity', 'unit_price'];
 
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;

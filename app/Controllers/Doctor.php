@@ -680,7 +680,8 @@ class Doctor extends BaseController
                             'dosage' => isset($dosages[$i]) ? $dosages[$i] : '',
                             'frequency' => isset($frequencies[$i]) ? $frequencies[$i] : '',
                             'duration' => $dur,
-                            'quantity' => $qty
+                            'quantity' => $qty,
+                            'unit_price' => (float) ORION_MEDICINE_UNIT_PRICE,
                         ]);
                     }
                 }
