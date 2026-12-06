@@ -20,6 +20,12 @@ $routes->get('auth/register', 'Auth::register');
 $routes->post('auth/register', 'Auth::processRegister');
 $routes->get('register', 'Auth::register');
 $routes->post('register', 'Auth::processRegister');
+$routes->get('auth/forgot-password', 'Auth::forgotPassword');
+$routes->post('auth/forgot-password', 'Auth::processForgotPassword');
+$routes->get('forgot-password', 'Auth::forgotPassword');
+$routes->post('forgot-password', 'Auth::processForgotPassword');
+$routes->get('auth/reset-password', 'Auth::resetPassword');
+$routes->post('auth/reset-password', 'Auth::processResetPassword');
 
 $routes->group('chat', ['filter' => 'auth'], static function ($routes) {
     $routes->post('send', 'Chat::send');

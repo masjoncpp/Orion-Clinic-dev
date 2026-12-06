@@ -70,10 +70,10 @@
                 </div>
 
                 <div class="flex justify-end">
-                    <button type="button" onclick="orionInfo('Bantuan Pemulihan Kata Sandi', 'Fitur atur ulang kata sandi mandiri belum aktif. Silakan kirim permintaan pemulihan akun dari email terdaftar Anda ke <strong>admin@orionclinic.id</strong> pada jam operasional klinik (Senin–Jumat, 08.00–17.00 WIB).')"
+                    <a href="<?= site_url('auth/forgot-password') ?>"
                         class="text-sm text-[#003E7E] font-bold hover:underline min-h-[44px] inline-flex items-center px-1 rounded-[12px]">
                         Lupa kata sandi?
-                    </button>
+                    </a>
                 </div>
 
                 <button id="login-submit-btn" type="submit" class="w-full min-h-[48px] btn-primary rounded-[16px] font-bold text-sm sm:text-base">
