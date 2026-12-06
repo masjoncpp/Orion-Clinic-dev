@@ -200,7 +200,7 @@ if (!function_exists('appointment_status_meta')) {
             'pending' => [
                 'label' => 'Menunggu Konfirmasi',
                 'class' => 'bg-amber-50 text-amber-800 border border-amber-200',
-                'dot'   => 'bg-amber-500',
+                'dot'   => 'bg-amber-600',
             ],
             'confirmed' => [
                 'label' => 'Dikonfirmasi',
@@ -214,13 +214,13 @@ if (!function_exists('appointment_status_meta')) {
             ],
             'cancelled' => [
                 'label' => 'Dibatalkan',
-                'class' => 'bg-red-50 text-red-700 border border-red-200',
-                'dot'   => 'bg-red-600',
+                'class' => 'bg-red-50 text-[#B91C1C] border border-red-200',
+                'dot'   => 'bg-[#DC2626]',
             ],
             default => [
                 'label' => ucfirst((string) $status),
                 'class' => 'bg-[#F5F1EC] text-[#5C5B57] border border-[#D3CEC6]',
-                'dot'   => 'bg-[#5C5B57]',
+                'dot'   => 'bg-[#8C8A84]',
             ],
         };
     }
@@ -233,28 +233,32 @@ if (!function_exists('prescription_status_meta')) {
             'issued' => [
                 'label' => 'Belum Ditebus',
                 'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]',
+                'dot'   => 'bg-[#003E7E]',
             ],
             'redeemed' => [
                 'label' => $isPharmacy ? 'Perlu Disiapkan' : 'Menunggu Apotek',
-                'class' => $isPharmacy
-                    ? 'bg-red-50 text-red-700 border border-red-200'
-                    : 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]',
+                'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]',
+                'dot'   => 'bg-[#003E7E]',
             ],
             'preparing' => [
                 'label' => 'Sedang Disiapkan',
                 'class' => 'bg-amber-50 text-amber-800 border border-amber-200',
+                'dot'   => 'bg-amber-600',
             ],
             'ready' => [
                 'label' => 'Siap Diambil',
                 'class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+                'dot'   => 'bg-emerald-600',
             ],
             'completed' => [
                 'label' => 'Selesai',
-                'class' => 'bg-[#F5F1EC] text-[#4A4A48] border border-[#D3CEC6]',
+                'class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+                'dot'   => 'bg-emerald-600',
             ],
             default => [
                 'label' => ucfirst((string) $status),
                 'class' => 'bg-[#F5F1EC] text-[#5C5B57] border border-[#D3CEC6]',
+                'dot'   => 'bg-[#8C8A84]',
             ],
         };
     }

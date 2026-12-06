@@ -1,14 +1,5 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
-<?php
-$rxBadgeMap = [
-    'issued'    => ['label' => 'Belum Ditebus', 'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]', 'dot' => 'bg-[#003E7E]'],
-    'redeemed'  => ['label' => 'Menunggu Apotek', 'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]', 'dot' => 'bg-[#003E7E]'],
-    'preparing' => ['label' => 'Sedang Disiapkan', 'class' => 'bg-amber-50 text-amber-800 border border-amber-200', 'dot' => 'bg-amber-600'],
-    'ready'     => ['label' => 'Siap Diambil', 'class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200', 'dot' => 'bg-emerald-600'],
-    'completed' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200', 'dot' => 'bg-emerald-600'],
-];
-?>
 <div id="prescription-screen" class="flex flex-col h-full bg-[#F5F1EC]">
 
     <div class="flex-1 overflow-y-auto pb-24 md:pb-8">
@@ -53,8 +44,8 @@ $rxBadgeMap = [
                         $rawStatus = strtolower((string) ($p['status'] ?? 'issued'));
                         $isAwaitingVerify = $rawStatus === 'issued' && ($p['payment_status'] ?? '') === 'waiting_verification';
                         $meta = $isAwaitingVerify
-                            ? ['label' => 'Menunggu Verifikasi', 'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]', 'dot' => 'bg-[#003E7E]']
-                            : ($rxBadgeMap[$rawStatus] ?? ['label' => ucfirst($rawStatus), 'class' => 'bg-[#F5F1EC] text-[#5C5B57] border border-[#D3CEC6]', 'dot' => 'bg-[#8C8A84]']);
+                            ? payment_status_meta('waiting_verification')
+                            : prescription_status_meta($rawStatus, false);
                         $steps = ['issued' => 1, 'redeemed' => 2, 'preparing' => 3, 'ready' => 4, 'completed' => 4];
                         $currentStep = $steps[$rawStatus] ?? 1;
                     ?>

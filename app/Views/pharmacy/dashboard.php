@@ -17,13 +17,6 @@ $countRedeemed  = count($grouped['redeemed']);
 $countPreparing = count($grouped['preparing']);
 $countReady     = count($grouped['ready']);
 $countCompleted = count($grouped['completed']);
-
-$pharmaStatusMap = [
-    'redeemed'  => ['label' => 'Perlu Disiapkan', 'class' => 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE]', 'dot' => 'bg-[#003E7E]'],
-    'preparing' => ['label' => 'Sedang Disiapkan', 'class' => 'bg-amber-50 text-amber-800 border border-amber-200', 'dot' => 'bg-amber-600'],
-    'ready'     => ['label' => 'Siap Diambil', 'class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200', 'dot' => 'bg-emerald-600'],
-    'completed' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200', 'dot' => 'bg-emerald-600'],
-];
 ?>
 <div class="h-full flex flex-col bg-[#F5F1EC] overflow-hidden">
     <header class="bg-[#FFFFFF] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 border-b border-[#D3CEC6] sticky top-0 z-10">
@@ -128,7 +121,7 @@ $pharmaStatusMap = [
                     <?php foreach (['redeemed', 'preparing', 'ready', 'completed'] as $groupKey):
                         $groupItems = $grouped[$groupKey];
                         if (empty($groupItems)) continue;
-                        $gMeta = $pharmaStatusMap[$groupKey];
+                        $gMeta = prescription_status_meta($groupKey, true);
                     ?>
                         <section class="pharma-group bg-[#FFFFFF] rounded-[24px] orion-card overflow-hidden" data-group-status="<?= esc($groupKey) ?>">
                             <div class="px-5 sm:px-6 py-4 border-b border-[#E7E2DA] bg-[#F9F8F6] flex items-center justify-between gap-2">
