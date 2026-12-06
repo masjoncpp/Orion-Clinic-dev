@@ -35,6 +35,50 @@ $flashError = session()->getFlashdata('error');
                 </div>
             <?php endif; ?>
 
+            <section aria-labelledby="ops-today-heading" class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="ops-today-heading" class="text-base sm:text-lg font-extrabold text-[#111111]">Antrean Operasional Hari Ini</h2>
+                    <span class="font-mono-data text-xs font-semibold text-[#5C5B57]"><?= format_tanggal_id(date('Y-m-d')) ?></span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <a href="<?= base_url('admin/patients') ?>"
+                        class="bg-[#FFFFFF] rounded-[24px] p-5 shadow-sm border border-[#E7E2DA] card-hover flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[#5C5B57] text-xs font-bold mb-1">Janji Hari Ini</p>
+                            <p id="kpi-today-appointments" class="font-mono-data text-[28px] sm:text-[32px] font-extrabold text-[#111111] leading-tight"><?= (int) ($todayAppointmentsCount ?? 0) ?></p>
+                            <p class="text-xs text-[#5C5B57] mt-1">Jadwal aktif tanggal ini</p>
+                        </div>
+                        <div class="w-11 h-11 bg-[#E8F7F6] rounded-[14px] flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                            <?= icon('appointments', 22) ?>
+                        </div>
+                    </a>
+
+                    <a href="<?= base_url('admin/transactions?status=waiting_verification') ?>"
+                        class="bg-[#FFFFFF] rounded-[24px] p-5 shadow-sm border <?= !empty($pendingPaymentsCount) ? 'border-[#BFDBFE]' : 'border-[#E7E2DA]' ?> card-hover flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[#5C5B57] text-xs font-bold mb-1">Menunggu Verifikasi Bayar</p>
+                            <p id="kpi-pending-payments" class="font-mono-data text-[28px] sm:text-[32px] font-extrabold text-[#003E7E] leading-tight"><?= (int) ($pendingPaymentsCount ?? 0) ?></p>
+                            <p class="text-xs text-[#003E7E] font-semibold mt-1">Tinjau transaksi masuk</p>
+                        </div>
+                        <div class="w-11 h-11 bg-[#EDF4FC] rounded-[14px] flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                            <?= icon('receipt', 22) ?>
+                        </div>
+                    </a>
+
+                    <a href="<?= base_url('admin/doctors?verified=0') ?>"
+                        class="bg-[#FFFFFF] rounded-[24px] p-5 shadow-sm border <?= !empty($unverifiedDoctorsCount) ? 'border-amber-200' : 'border-[#E7E2DA]' ?> card-hover flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[#5C5B57] text-xs font-bold mb-1">Dokter Menunggu Verifikasi</p>
+                            <p id="kpi-unverified-doctors" class="font-mono-data text-[28px] sm:text-[32px] font-extrabold text-amber-800 leading-tight"><?= (int) ($unverifiedDoctorsCount ?? 0) ?></p>
+                            <p class="text-xs text-[#5C5B57] mt-1">Periksa STR dan SIP</p>
+                        </div>
+                        <div class="w-11 h-11 bg-amber-50 rounded-[14px] flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                            <?= icon('doctor', 22) ?>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
             <section aria-label="Ringkasan statistik utama">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <a href="<?= base_url('admin/transactions') ?>"

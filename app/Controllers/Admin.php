@@ -43,10 +43,24 @@ class Admin extends BaseController
 
         $totalAppointments = $appointmentModel->where('status', 'completed')->countAllResults();
 
-        $db = \Config\Database::connect();
-        // Blocker #4: Membaca langsung total tersimpan pada kolom payments.amount (sudah mencakup biaya admin)
-        $query = $db->query("SELECT SUM(amount) as total_revenue FROM payments WHERE status = 'paid'");
-        $totalRevenue = $query->getRow()->total_revenue ?? 0;
+        $today = date('Y-m-d');
+        $todayAppointmentsCount = (new AppointmentModel())
+            ->where('appointment_date', $today)
+            ->where('status !=', 'cancelled')
+            ->countAllResults();
+        $pendingPaymentsCount = (new PaymentModel())
+            ->where('status', 'waiting_verification')
+            ->countAllResults();
+        $unverifiedDoctorsCount = (new DoctorModel())
+            ->where('is_verified', 0)
+            ->countAllResults();
+
+        // Membaca langsung total tersimpan pada kolom payments.amount (sudah mencakup biaya admin)
+        $revRow = (new PaymentModel())
+            ->selectSum('amount', 'total_revenue')
+            ->where('status', 'paid')
+            ->first();
+        $totalRevenue = (float) ($revRow['total_revenue'] ?? 0);
 
         $recentTransactions = $paymentModel
             ->select('payments.*, users.name as patient_name')
@@ -58,13 +72,16 @@ class Admin extends BaseController
             ->findAll();
 
         return view('admin/dashboard', [
-            'title'              => 'Dashboard Admin - Orion Clinic',
-            'totalUsers'         => $totalUsers,
-            'totalPatients'      => $totalPatients,
-            'totalDoctors'       => $totalDoctors,
-            'totalAppointments'  => $totalAppointments,
-            'totalRevenue'       => $totalRevenue,
-            'recentTransactions' => $recentTransactions,
+            'title'                  => 'Dashboard Admin - Orion Clinic',
+            'totalUsers'             => $totalUsers,
+            'totalPatients'          => $totalPatients,
+            'totalDoctors'           => $totalDoctors,
+            'totalAppointments'      => $totalAppointments,
+            'todayAppointmentsCount' => $todayAppointmentsCount,
+            'pendingPaymentsCount'   => $pendingPaymentsCount,
+            'unverifiedDoctorsCount' => $unverifiedDoctorsCount,
+            'totalRevenue'           => $totalRevenue,
+            'recentTransactions'     => $recentTransactions,
         ]);
     }
 
@@ -127,27 +144,36 @@ class Admin extends BaseController
         $email          = trim((string) $this->request->getPost('email'));
         $phoneRaw       = trim((string) $this->request->getPost('phone'));
         $phone          = preg_replace('/[^0-9]/', '', $phoneRaw);
-        $password       = (string) $this->request->getPost('password');
-        $specialization = trim((string) $this->request->getPost('specialization'));
-        $experience     = (int) ($this->request->getPost('experience_years') ?: 0);
-        $str            = trim((string) $this->request->getPost('str_number'));
-        $sip            = trim((string) $this->request->getPost('sip_number'));
-        $fee            = (float) ($this->request->getPost('consultation_fee') ?: 0);
+        $password        = (string) $this->request->getPost('password');
+        $passwordConfirm = (string) $this->request->getPost('password_confirm');
+        $specialization  = trim((string) $this->request->getPost('specialization'));
+        $experience      = (int) ($this->request->getPost('experience_years') ?: 0);
+        $str             = trim((string) $this->request->getPost('str_number'));
+        $sip             = trim((string) $this->request->getPost('sip_number'));
+        $fee             = (float) ($this->request->getPost('consultation_fee') ?: 0);
 
         if ($name === '' || $email === '' || $specialization === '') {
-            return redirect()->back()->withInput()->with('error', 'Nama, email, dan spesialisasi dokter wajib diisi.');
+            return redirect()->to('admin/doctors')->withInput()->with('error', 'Nama, email, dan spesialisasi dokter wajib diisi.');
         }
 
         if (mb_strlen($password) < 8) {
-            return redirect()->back()->withInput()->with('error', 'Kata sandi dokter minimal 8 karakter.');
+            return redirect()->to('admin/doctors')->withInput()->with('error', 'Kata sandi dokter minimal 8 karakter.');
+        }
+
+        if ($passwordConfirm === '') {
+            return redirect()->to('admin/doctors')->withInput()->with('error', 'Konfirmasi kata sandi wajib diisi.');
+        }
+
+        if ($password !== $passwordConfirm) {
+            return redirect()->to('admin/doctors')->withInput()->with('error', 'Konfirmasi kata sandi tidak sama dengan kata sandi.');
         }
 
         if (strlen($phone) < 10 || strlen($phone) > 15) {
-            return redirect()->back()->withInput()->with('error', 'Nomor telepon harus berupa angka 10–15 digit.');
+            return redirect()->to('admin/doctors')->withInput()->with('error', 'Nomor telepon harus berupa angka 10 sampai 15 digit.');
         }
 
         if ($userModel->where('email', $email)->first()) {
-            return redirect()->back()->withInput()->with('error', 'Email tersebut sudah terdaftar di sistem.');
+            return redirect()->to('admin/doctors')->withInput()->with('error', 'Email tersebut sudah terdaftar di sistem.');
         }
 
         try {
