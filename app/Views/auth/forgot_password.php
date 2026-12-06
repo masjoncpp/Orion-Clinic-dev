@@ -19,7 +19,7 @@
                 </div>
                 <p class="text-sm font-extrabold text-[#003E7E] tracking-tight">Orion Clinic</p>
                 <h1 class="text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight mt-2">Pulihkan Kata Sandi</h1>
-                <p class="text-[#5C5B57] text-sm mt-1">Verifikasi email dan nomor telepon yang terdaftar pada akun Anda</p>
+                <p class="text-[#5C5B57] text-sm mt-1">Masukkan alamat email akun Anda untuk menerima tautan atur ulang kata sandi</p>
             </div>
 
             <form id="forgot-form" action="<?= site_url('auth/forgot-password') ?>" method="post" class="space-y-4" novalidate>
@@ -38,7 +38,7 @@
                 <?php endif; ?>
 
                 <div>
-                    <label for="forgot-email-input" class="block text-sm font-semibold text-[#111111] mb-1.5">Email Terdaftar</label>
+                    <label for="forgot-email-input" class="block text-sm font-semibold text-[#111111] mb-1.5">Email Akun</label>
                     <div class="relative">
                         <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5C5B57]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/>
@@ -52,23 +52,8 @@
                     </p>
                 </div>
 
-                <div>
-                    <label for="forgot-phone-input" class="block text-sm font-semibold text-[#111111] mb-1.5">Nomor Telepon Terdaftar</label>
-                    <div class="relative">
-                        <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5C5B57]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-                        </svg>
-                        <input type="tel" id="forgot-phone-input" name="phone" inputmode="numeric" autocomplete="tel" value="<?= esc(old('phone')) ?>" placeholder="081234567890" required
-                            <?= !empty($errors['phone']) ? 'aria-invalid="true"' : '' ?> aria-describedby="forgot-phone-error"
-                            class="w-full min-h-[48px] pl-12 pr-4 py-3 border <?= !empty($errors['phone']) ? 'border-[#DC2626]' : 'border-[#D3CEC6]' ?> rounded-[16px] text-sm text-[#111111] placeholder:text-[#5C5B57] bg-[#F9F8F6] focus:bg-[#FFFFFF] transition-colors">
-                    </div>
-                    <p id="forgot-phone-error" role="alert" class="text-xs font-semibold text-[#B91C1C] mt-1.5 <?= !empty($errors['phone']) ? '' : 'hidden' ?>">
-                        <?= esc($errors['phone'] ?? '') ?>
-                    </p>
-                </div>
-
                 <button id="forgot-submit-btn" type="submit" class="w-full min-h-[48px] btn-primary rounded-[16px] font-bold text-sm sm:text-base mt-2">
-                    Verifikasi Akun
+                    Kirim Tautan Pemulihan
                 </button>
             </form>
 
@@ -83,9 +68,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     var form = document.getElementById('forgot-form');
     var emailInput = document.getElementById('forgot-email-input');
-    var phoneInput = document.getElementById('forgot-phone-input');
     var emailErr = document.getElementById('forgot-email-error');
-    var phoneErr = document.getElementById('forgot-phone-error');
     var submitBtn = document.getElementById('forgot-submit-btn');
 
     function setFieldError(input, errEl, msg) {
@@ -105,34 +88,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (form) {
         form.addEventListener('submit', function(e) {
-            var valid = true;
             var emailVal = emailInput.value.trim();
-            var phoneDigits = phoneInput.value.replace(/[^0-9]/g, '');
 
             if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-                setFieldError(emailInput, emailErr, 'Masukkan alamat email terdaftar yang valid.');
-                valid = false;
-            } else {
-                setFieldError(emailInput, emailErr, '');
-            }
-
-            if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-                setFieldError(phoneInput, phoneErr, 'Nomor telepon harus berisi 10 sampai 15 digit angka.');
-                valid = false;
-            } else {
-                setFieldError(phoneInput, phoneErr, '');
-            }
-
-            if (!valid) {
+                setFieldError(emailInput, emailErr, 'Masukkan alamat email yang valid.');
                 e.preventDefault();
-                var firstInvalid = form.querySelector('[aria-invalid="true"]');
-                if (firstInvalid) firstInvalid.focus();
+                emailInput.focus();
                 return;
             }
 
+            setFieldError(emailInput, emailErr, '');
+
             if (submitBtn) {
                 submitBtn.disabled = true;
-                submitBtn.textContent = 'Memverifikasi...';
+                submitBtn.textContent = 'Memproses...';
             }
         });
     }

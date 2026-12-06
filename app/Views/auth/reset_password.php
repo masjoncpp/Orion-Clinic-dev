@@ -1,6 +1,9 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
-<?php $errors = session()->getFlashdata('errors') ?? []; ?>
+<?php
+$errors    = $errors ?? (session()->getFlashdata('errors') ?? []);
+$formError = $formError ?? session()->getFlashdata('error');
+?>
 <div id="reset-password-screen" class="flex-1 overflow-y-auto bg-[#F5F1EC] px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
     <div class="mx-auto w-full max-w-md">
         <div class="mb-4">
@@ -19,7 +22,7 @@
                 </div>
                 <p class="text-sm font-extrabold text-[#003E7E] tracking-tight">Orion Clinic</p>
                 <h1 class="text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight mt-2">Buat Kata Sandi Baru</h1>
-                <p class="text-[#5C5B57] text-sm mt-1">Akun terverifikasi: <strong class="text-[#111111]"><?= esc($accountEmail ?? '') ?></strong></p>
+                <p class="text-[#5C5B57] text-sm mt-1">Masukkan kata sandi baru minimal 8 karakter untuk mengamankan akun Anda</p>
             </div>
 
             <form id="reset-form" action="<?= site_url('auth/reset-password') ?>" method="post" class="space-y-4" novalidate>
@@ -32,9 +35,9 @@
                     </div>
                 <?php endif; ?>
 
-                <?php if (session()->getFlashdata('error')): ?>
+                <?php if (!empty($formError)): ?>
                     <div role="alert" class="bg-red-50 text-[#B91C1C] p-4 rounded-[16px] text-sm font-medium border border-red-200">
-                        <?= esc(session()->getFlashdata('error')) ?>
+                        <?= esc($formError) ?>
                     </div>
                 <?php endif; ?>
 
