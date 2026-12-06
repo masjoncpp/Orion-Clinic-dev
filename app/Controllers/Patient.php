@@ -32,6 +32,8 @@ class Patient extends BaseController
         
         $upcoming = [];
         $latestRecord = null;
+        $pendingPayments = [];
+        $unredeemedPrescriptions = [];
         if ($patient) {
             $upcomingRaw = $this->appointmentModel
                 ->select('appointments.*, users.name as doctor_name, doctors.specialization, doctors.status as doctor_status')
@@ -56,6 +58,64 @@ class Patient extends BaseController
                 ->where('patient_id', $patient['id'])
                 ->orderBy('created_at', 'DESC')
                 ->first();
+
+            $pendingPayments = (new \App\Models\PaymentModel())
+                ->select('payments.*, appointments.appointment_date, appointments.time_slot, users.name as doctor_name, doctors.specialization')
+                ->join('appointments', 'appointments.id = payments.appointment_id')
+                ->join('doctors', 'doctors.id = appointments.doctor_id')
+                ->join('users', 'users.id = doctors.user_id')
+                ->where('appointments.patient_id', $patient['id'])
+                ->where('appointments.status !=', 'cancelled')
+                ->whereIn('payments.status', ['pending', 'waiting_verification'])
+                ->orderBy('payments.created_at', 'DESC')
+                ->limit(3)
+                ->findAll();
+
+            $issuedPrescriptions = (new \App\Models\PrescriptionModel())
+                ->select('prescriptions.*, consultations.appointment_id, consultations.diagnosis, users.name as doctor_name')
+                ->join('consultations', 'consultations.id = prescriptions.consultation_id')
+                ->join('appointments', 'appointments.id = consultations.appointment_id')
+                ->join('doctors', 'doctors.id = appointments.doctor_id')
+                ->join('users', 'users.id = doctors.user_id')
+                ->where('appointments.patient_id', $patient['id'])
+                ->where('prescriptions.status', 'issued')
+                ->orderBy('prescriptions.created_at', 'DESC')
+                ->findAll();
+
+            if (!empty($issuedPrescriptions)) {
+                $rxIds = array_column($issuedPrescriptions, 'id');
+                $itemsByRx = [];
+                foreach ((new \App\Models\PrescriptionItemModel())->whereIn('prescription_id', $rxIds)->findAll() as $it) {
+                    $itemsByRx[$it['prescription_id']][] = $it;
+                }
+
+                $rxAptIds = array_values(array_unique(array_filter(array_column($issuedPrescriptions, 'appointment_id'))));
+                $activeRxPaidAptIds = [];
+                if (!empty($rxAptIds)) {
+                    $activeRxPayments = (new \App\Models\PaymentModel())
+                        ->select('appointment_id')
+                        ->whereIn('appointment_id', $rxAptIds)
+                        ->where('type', 'prescription')
+                        ->whereIn('status', ['pending', 'waiting_verification', 'paid'])
+                        ->findAll();
+                    foreach ($activeRxPayments as $arp) {
+                        $activeRxPaidAptIds[(int) $arp['appointment_id']] = true;
+                    }
+                }
+
+                foreach ($issuedPrescriptions as $rx) {
+                    if (isset($activeRxPaidAptIds[(int) $rx['appointment_id']])) {
+                        continue;
+                    }
+                    $rxItems = $itemsByRx[$rx['id']] ?? [];
+                    $rx['item_count'] = count($rxItems);
+                    $rx['total_cost'] = calculate_prescription_cost($rxItems);
+                    $unredeemedPrescriptions[] = $rx;
+                    if (count($unredeemedPrescriptions) >= 3) {
+                        break;
+                    }
+                }
+            }
         }
 
         $notificationModel = new \App\Models\NotificationModel();
@@ -64,11 +124,13 @@ class Patient extends BaseController
                                          ->countAllResults();
 
         return view('patient/home', [
-            'title'         => 'Beranda - Orion Clinic',
-            'doctors'       => $doctors,
-            'upcoming'      => $upcoming,
-            'unread_count'  => $unreadCount,
-            'latest_record' => $latestRecord,
+            'title'                    => 'Beranda - Orion Clinic',
+            'doctors'                  => $doctors,
+            'upcoming'                 => $upcoming,
+            'unread_count'             => $unreadCount,
+            'latest_record'            => $latestRecord,
+            'pending_payments'         => $pendingPayments,
+            'unredeemed_prescriptions' => $unredeemedPrescriptions,
         ]);
     }
     

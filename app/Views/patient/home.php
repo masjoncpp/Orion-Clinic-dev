@@ -100,6 +100,89 @@ $unreadCount = (int) ($unread_count ?? 0);
                 </div>
             </div>
 
+            <?php if (!empty($pending_payments) || !empty($unredeemed_prescriptions)): ?>
+                <!-- Action Needed Cards -->
+                <section class="mb-7" aria-labelledby="action-needed-heading">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 id="action-needed-heading" class="font-bold text-[#111111] text-base md:text-lg">Menunggu Tindakan Anda</h2>
+                        <span class="font-mono-data text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                            <?= count($pending_payments ?? []) + count($unredeemed_prescriptions ?? []) ?> tugas
+                        </span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <?php foreach (($pending_payments ?? []) as $pay):
+                            $payStatus = strtolower((string) ($pay['status'] ?? 'pending'));
+                            $payMeta = payment_status_meta($payStatus);
+                            $isPendingPay = $payStatus === 'pending';
+                            $payCtaHref = $isPendingPay
+                                ? base_url('patient/payment?id=' . (int) $pay['id'])
+                                : base_url('patient/invoice?id=' . (int) $pay['id']);
+                            $payCtaLabel = $isPendingPay ? 'Bayar Sekarang' : 'Lihat Status';
+                        ?>
+                            <article class="bg-[#FFFFFF] rounded-[24px] p-4 sm:p-5 orion-card border border-[#E7E2DA]">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full <?= $payMeta['class'] ?>">
+                                                <span class="w-1.5 h-1.5 rounded-full <?= $payMeta['dot'] ?>" aria-hidden="true"></span>
+                                                <?= esc($payMeta['label']) ?>
+                                            </span>
+                                            <span class="text-xs font-semibold text-[#5C5B57]"><?= esc(tx_type_label($pay['type'] ?? 'consultation')) ?></span>
+                                        </div>
+                                        <h3 class="font-bold text-[#111111] text-sm sm:text-base truncate">
+                                            Pembayaran <?= esc(tx_type_label($pay['type'] ?? 'consultation')) ?> &bull; <?= esc($pay['doctor_name'] ?? 'Dokter') ?>
+                                        </h3>
+                                        <p class="text-xs text-[#5C5B57] mt-1">
+                                            Jadwal <?= format_tanggal_id($pay['appointment_date'] ?? null) ?>, <span class="font-mono-data"><?= format_waktu_wib($pay['time_slot'] ?? null) ?></span>
+                                        </p>
+                                    </div>
+                                    <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E7E2DA] flex-shrink-0">
+                                        <p class="font-mono-data text-base font-extrabold text-[#003E7E]"><?= format_rupiah($pay['amount'] ?? 0) ?></p>
+                                        <a href="<?= $payCtaHref ?>"
+                                            class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[12px] text-xs font-bold transition-colors <?= $isPendingPay ? 'bg-[#003E7E] text-white hover:bg-[#002855]' : 'bg-[#EDF4FC] text-[#003E7E] border border-[#BFDBFE] hover:bg-[#dbeafe]' ?>">
+                                            <?= esc($payCtaLabel) ?>
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+
+                        <?php foreach (($unredeemed_prescriptions ?? []) as $rx):
+                            $rxMeta = prescription_status_meta('issued', false);
+                            $rxCode = 'RX-' . str_pad((string) $rx['id'], 4, '0', STR_PAD_LEFT);
+                        ?>
+                            <article class="bg-[#FFFFFF] rounded-[24px] p-4 sm:p-5 orion-card border border-[#E7E2DA]">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full <?= $rxMeta['class'] ?>">
+                                                <span class="w-1.5 h-1.5 rounded-full <?= $rxMeta['dot'] ?>" aria-hidden="true"></span>
+                                                <?= esc($rxMeta['label']) ?>
+                                            </span>
+                                            <span class="font-mono-data text-xs font-semibold text-[#5C5B57]"><?= esc($rxCode) ?></span>
+                                        </div>
+                                        <h3 class="font-bold text-[#111111] text-sm sm:text-base truncate">
+                                            Resep dari <?= esc($rx['doctor_name'] ?? 'Dokter') ?>
+                                        </h3>
+                                        <p class="text-xs text-[#5C5B57] mt-1">
+                                            <span class="font-mono-data font-semibold text-[#111111]"><?= (int) ($rx['item_count'] ?? 0) ?></span> jenis obat &bull; <?= esc($rx['diagnosis'] ?: 'Konsultasi Umum') ?>
+                                        </p>
+                                    </div>
+                                    <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E7E2DA] flex-shrink-0">
+                                        <p class="font-mono-data text-base font-extrabold text-[#003E7E]"><?= format_rupiah($rx['total_cost'] ?? 0) ?></p>
+                                        <a href="<?= base_url('patient/prescription') ?>"
+                                            class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[12px] text-xs font-bold bg-[#003E7E] text-white hover:bg-[#002855] transition-colors">
+                                            Tebus Obat
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+            <?php endif; ?>
+
             <!-- Upcoming Appointments -->
             <section class="mb-7" aria-labelledby="upcoming-heading">
                 <div class="flex items-center justify-between mb-3">
