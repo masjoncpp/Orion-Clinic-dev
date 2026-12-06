@@ -49,21 +49,23 @@ final class ForgotPasswordTest extends CIUnitTestCase
             $this->assertNotSame('', $unknownSuccess);
             $this->assertStringNotContainsString('token', strtolower($unknownRedirect));
 
-            // 2. Permintaan untuk email terdaftar
+            // 2. Permintaan untuk email terdaftar (walau nomor telepon ikut dikirim, tetap diabaikan)
             $resRegistered = $this->post('/auth/forgot-password', [
                 'email' => $registeredEmail,
+                'phone' => '081355557701',
             ]);
             $resRegistered->assertRedirectTo('/auth/forgot-password');
             $regRedirect = (string) $resRegistered->getRedirectUrl();
             $regSuccess  = (string) session()->getFlashdata('success');
 
-            // Respons identik untuk email terdaftar vs tidak terdaftar, tanpa token di redirect/flash
+            // Respons identik untuk email terdaftar vs tidak terdaftar, tanpa token di redirect/body/flash
             $this->assertSame($resUnknown->response()->getStatusCode(), $resRegistered->response()->getStatusCode());
             $this->assertSame($unknownRedirect, $regRedirect);
             $this->assertSame($unknownSuccess, $regSuccess);
             $this->assertStringNotContainsString('token', strtolower($regRedirect));
             $this->assertStringNotContainsString('reset-password', $regRedirect);
             $this->assertStringNotContainsString('token', strtolower($regSuccess));
+            $this->assertStringNotContainsString('token=', strtolower((string) $resRegistered->response()->getBody()));
 
             // Baris token tersimpan ter-hash di database (SHA-256 = 64 hex)
             $storedRow = $resetModel->where('user_id', $userId)->orderBy('id', 'DESC')->first();
@@ -157,12 +159,20 @@ final class ForgotPasswordTest extends CIUnitTestCase
             $resTamperValPost->assertRedirectTo('/auth/forgot-password');
             $resTamperValPost->assertSessionHas('error');
 
-            // Token diubah pada bagian selector (karakter pertama) ditolak
+            // Token diubah pada bagian selector (karakter pertama) ditolak pada GET dan POST
             $firstChar       = substr($activeToken, 0, 1);
             $tamperedSel     = ($firstChar === 'a' ? 'b' : 'a') . substr($activeToken, 1);
             $resTamperSelGet = $this->get('/auth/reset-password?token=' . rawurlencode($tamperedSel));
             $resTamperSelGet->assertRedirectTo('/auth/forgot-password');
             $resTamperSelGet->assertSessionHas('error');
+
+            $resTamperSelPost = $this->post('/auth/reset-password', [
+                'token'            => $tamperedSel,
+                'password'         => 'sandiGagal123',
+                'password_confirm' => 'sandiGagal123',
+            ]);
+            $resTamperSelPost->assertRedirectTo('/auth/forgot-password');
+            $resTamperSelPost->assertSessionHas('error');
 
             // 4. Token aktif valid diterima pada GET dan berhasil mengganti kata sandi pada POST
             $resetPage = $this->get('/auth/reset-password?token=' . rawurlencode($activeToken));
