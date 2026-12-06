@@ -304,15 +304,16 @@ class Doctor extends BaseController
             ->where('patients.id', $patientId)
             ->first();
 
-        // Fetch medical history for this patient; medical_records hanya di-join untuk konsultasi dokter yang sedang login
+        // Fetch medical history for this patient scoped strictly to the logged-in doctor
         $loggedDoctorId = (int) $doctor['id'];
         $history = $this->appointmentModel
             ->select('appointments.*, users.name as doctor_name, doctors.specialization, consultations.diagnosis, consultations.follow_up, consultations.status as consultation_status, medical_records.blood_pressure, medical_records.weight, medical_records.height, medical_records.summary as medical_summary')
             ->join('doctors', 'doctors.id = appointments.doctor_id')
             ->join('users', 'users.id = doctors.user_id')
             ->join('consultations', 'consultations.appointment_id = appointments.id', 'left')
-            ->join('medical_records', "medical_records.consultation_id = consultations.id AND appointments.doctor_id = {$loggedDoctorId}", 'left')
+            ->join('medical_records', 'medical_records.consultation_id = consultations.id', 'left')
             ->where('appointments.patient_id', $patientId)
+            ->where('appointments.doctor_id', $loggedDoctorId)
             ->orderBy('appointment_date', 'DESC')
             ->orderBy('time_slot', 'DESC')
             ->findAll();
