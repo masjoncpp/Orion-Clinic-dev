@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/CodeIgniter-4.7-EF4223?style=for-the-badge&logo=codeigniter&logoColor=white" alt="CodeIgniter 4.7">
   <img src="https://img.shields.io/badge/MariaDB-10.11_LTS-003545?style=for-the-badge&logo=mariadb&logoColor=white" alt="MariaDB 10.11">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose">
-  <img src="https://img.shields.io/badge/Tailwind_CSS-CDN-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS">
 </p>
 
 ---
@@ -42,7 +42,7 @@
 
 ### 🩺 Dokter
 - Dashboard ringkasan jadwal & pasien hari ini
-- Manajemen jadwal praktik per hari (Senin–Minggu)
+- Manajemen jadwal praktik per hari, mengikuti jam layanan klinik Senin–Jumat pukul 08.00–17.00 WIB
 - Persetujuan / penolakan janji temu pasien
 - Ruang chat konsultasi dengan pratinjau lampiran file
 - Penulisan catatan klinis, tanda vital, diagnosis, tindak lanjut, dan e-resep
@@ -83,8 +83,8 @@ docker compose version
 
 **2. Clone Repository**
 ```bash
-git clone https://github.com/masjoncpp/orionclinic-dev.git
-cd orionclinic-dev
+git clone https://github.com/masjoncpp/Orion-Clinic-dev.git
+cd Orion-Clinic-dev
 ```
 
 **3. Salin File Konfigurasi Environment**
@@ -93,8 +93,15 @@ Salin template `.env.example` menjadi `.env`:
 cp .env.example .env
 ```
 
-**4. Sesuaikan Konfigurasi Development Lokal (Opsional)**
-File `.env` yang disalin dari `.env.example` sudah dikonfigurasi siap pakai untuk Docker:
+**4. Isi Kredensial Database pada `.env` (Wajib)**
+File compose mewajibkan kredensial database datang dari `.env` dan akan menolak berjalan bila kosong. Isi dua baris berikut dengan kata sandi lokal pilihan Anda sendiri, lalu jangan pernah meng-commit file `.env` ke Git:
+
+```bash
+DB_PASSWORD=isi-kata-sandi-lokal-anda
+DB_ROOT_PASSWORD=isi-kata-sandi-root-lokal-anda
+```
+
+Konfigurasi lain pada `.env` hasil salinan `.env.example` sudah siap pakai untuk Docker:
 - Aplikasi berjalan di port host `APP_PORT=8080`.
 - Koneksi aplikasi ke database menggunakan hostname internal service Docker `DB_HOST=db` pada port `3306`.
 - Port database ke host hanya di-bind ke `127.0.0.1:3307` (`DB_FORWARD_PORT=3307`) agar aman dan tidak bentrok apabila di komputer Anda sudah terinstal MySQL/MariaDB lokal di port `3306`.
@@ -105,7 +112,14 @@ docker compose up -d --build
 ```
 Docker akan membangun image `app`, mengunduh `mariadb:10.11`, menginisialisasi database awal, menunggu healthcheck database berstatus `healthy`, lalu menyalakan web server Apache.
 
-**6. Akses Aplikasi**
+**6. Jalankan Migration Terbaru**
+File inisialisasi `orionclinic.sql` memuat skema awal, sedangkan migration yang lebih baru, yaitu snapshot harga obat, catatan verifikasi pembayaran, dan tabel token reset kata sandi, diterapkan lewat migration CodeIgniter. Jalankan perintah berikut satu kali sesudah container menyala:
+
+```bash
+docker compose exec app php spark migrate
+```
+
+**7. Akses Aplikasi**
 Buka browser dan kunjungi:
 👉 **[http://localhost:8080](http://localhost:8080)**
 
@@ -206,9 +220,24 @@ docker compose up -d --build
 
 ---
 
+## 🧪 Pengujian
+
+Proyek ini dilengkapi pengujian otomatis dan bukti pengujian browser:
+
+- **PHPUnit**: 60 tes (530 assertions) mencakup alur autentikasi, booking, pembayaran dan verifikasinya, konsultasi, resep, isolasi data antar-pengguna, serta reset kata sandi.
+- **Browser E2E**: 47 tangkapan layar bukti pengujian alur pengguna pada folder `tests/browser-evidence/`, dari halaman utama sampai antrean farmasi dan tampilan mobile 390px.
+
+Menjalankan seluruh tes:
+
+```bash
+docker compose exec app vendor/bin/phpunit --no-coverage
+```
+
+---
+
 ## 🏗️ Arsitektur Database
 
-Sistem menggunakan **15 tabel** yang saling berelasi:
+Sistem menggunakan **16 tabel aplikasi** yang saling berelasi, ditambah tabel `migrations` bawaan CodeIgniter:
 
 ```
 users ──┬── patients ──── appointments ──── consultations ──┬── prescriptions ──── prescription_items
@@ -218,19 +247,20 @@ users ──┬── patients ──── appointments ──── consultati
         ├── doctors ──── doctor_schedules
         ├── family_members
         ├── notifications
+        ├── password_resets
         └── audit_logs
 
 specializations (Master Spesialisasi)
 ```
 
-Diagram lengkap tersedia di [`database-schema.puml`](database-schema.puml) (format PlantUML).
+Skema lengkap setiap tabel dapat dilihat dari file migration di folder `app/Database/Migrations/`.
 
 ---
 
 ## 📁 Struktur Proyek
 
 ```
-orionclinic-dev/
+Orion-Clinic-dev/
 ├── app/
 │   ├── Config/            # Konfigurasi framework (Routes, Database, Filters)
 │   ├── Constants/         # Konstanta aplikasi (SVG Icons)
@@ -240,7 +270,7 @@ orionclinic-dev/
 │   │   └── Seeds/         # Seeder data awal (TelemedicineSeeder)
 │   ├── Filters/           # Auth & Role middleware
 │   ├── Helpers/           # Helper kustom (icon_helper)
-│   ├── Models/            # 14 model CodeIgniter 4
+│   ├── Models/            # 16 model CodeIgniter 4
 │   └── Views/
 │       ├── admin/         # Panel manajemen administrator
 │       ├── auth/          # Login & register
@@ -266,7 +296,7 @@ orionclinic-dev/
 | Layer | Teknologi |
 | :--- | :--- |
 | **Backend** | PHP 8.2, CodeIgniter 4.7 |
-| **Frontend** | Tailwind CSS (CDN), jQuery 3.7, SweetAlert2 |
+| **Frontend** | Tailwind CSS 3.4 (terkompilasi lokal), jQuery 3.7, SweetAlert2 |
 | **Database** | MariaDB 10.11 LTS / MySQL dengan Foreign Key Constraints |
 | **Container** | Docker & Docker Compose (`php:8.2-apache-bookworm`, `mariadb:10.11`) |
 | **Font & Icon** | Plus Jakarta Sans (Google Fonts) & Custom Inline SVG Icon System |
@@ -277,7 +307,11 @@ orionclinic-dev/
 
 | Nama | Peran |
 | :--- | :--- |
-| M. Jottie Ramadhan Putu Sigit | Fullstack Developer |
+| Nayyara Rauf Ghani Al Khayri | Ketua Tim, Modul Pasien |
+| M. Jottie Ramadhan Putu Sigit | Fondasi dan Autentikasi, Arsitektur MVC, Docker dan Rilis |
+| Yola Enova Sabilla | Modul Dokter, UI/UX, Pengujian Manual |
+| Najwa Handaria Suparna | Modul Farmasi dan Admin, Dokumentasi |
+| Chandra Andika Putra | Basis Data dan ERD, Modul Chat, Pengujian Otomatis |
 
 > **Universitas Dian Nuswantoro** — Semarang, 2026
 
