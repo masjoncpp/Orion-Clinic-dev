@@ -2,10 +2,14 @@
   <img src="public/assets/img/logoorion.png" alt="Orion Clinic Logo" width="120">
 </p>
 
-<h1 align="center">🏥 Orion Clinic — Platform Telemedisin</h1>
+<h1 align="center">🏥 Orion Clinic — Telemedicine Platform</h1>
 
 <p align="center">
-  <strong>Sistem konsultasi kesehatan digital berbasis web untuk klinik modern</strong>
+  <strong>A web-based digital health consultation system for modern clinics</strong>
+</p>
+
+<p align="center">
+  <strong>English</strong> | <a href="README.id.md">Bahasa Indonesia</a>
 </p>
 
 <p align="center">
@@ -18,179 +22,179 @@
 
 ---
 
-## 📋 Tentang Proyek
+## 📋 About the Project
 
-**Orion Clinic** adalah platform telemedisin terpadu yang menghubungkan pasien, dokter, apoteker, dan administrator klinik dalam satu ekosistem digital. Dibangun menggunakan **CodeIgniter 4** dengan antarmuka responsif **Tailwind CSS**, sistem ini mendukung alur konsultasi kesehatan dari booking jadwal hingga penebusan resep obat secara *end-to-end*.
+**Orion Clinic** is an integrated telemedicine platform that connects patients, doctors, pharmacists, and clinic administrators in one digital ecosystem. Built with **CodeIgniter 4** and a responsive **Tailwind CSS** interface, the system supports the full health consultation flow, from appointment booking to prescription redemption, end to end.
 
-> Proyek ini dikembangkan sebagai bagian dari tugas mata kuliah Semester 5 (SMT5) — Universitas Dian Nuswantoro.
-
----
-
-## ✨ Fitur Utama
-
-### 👤 Pasien
-- Pendaftaran akun & manajemen profil lengkap (alergi, riwayat penyakit, golongan darah)
-- Pencarian & booking konsultasi dokter berdasarkan jadwal praktik & filter spesialisasi real-time
-- Sistem antrean digital dengan kode unik
-- Pembayaran konsultasi dengan upload bukti transfer & cetak invoice
-- Chat real-time dengan dokter selama sesi konsultasi (mendukung lampiran gambar & dokumen)
-- Riwayat konsultasi, detail rekam medis, & fitur cetak ringkasan medis
-- E-resep digital dan penebusan obat
-- Pengelolaan data anggota keluarga (*dependents*)
-- Notifikasi real-time untuk status booking & resep
-- Halaman Wellness interaktif dengan pengingat harian
-
-### 🩺 Dokter
-- Dashboard ringkasan jadwal & pasien hari ini
-- Manajemen jadwal praktik per hari, mengikuti jam layanan klinik Senin–Jumat pukul 08.00–17.00 WIB
-- Persetujuan / penolakan janji temu pasien
-- Ruang chat konsultasi dengan pratinjau lampiran file
-- Penulisan catatan klinis, tanda vital, diagnosis, tindak lanjut, dan e-resep
-- Riwayat lengkap pasien yang pernah ditangani & cetak ringkasan medis
-- Toggle status ketersediaan (*Online / Offline*)
-
-### 💊 Farmasi (Apoteker)
-- Dashboard penerimaan resep digital dari dokter
-- Alur status obat: *Redeemed → Preparing → Ready → Completed*
-- Notifikasi otomatis ke pasien saat status obat berubah
-
-### 🛡️ Administrator
-- Dashboard statistik klinik (pendapatan, jumlah pasien, jumlah dokter)
-- Manajemen akun pengguna (semua role) dengan filter pencarian instan
-- Verifikasi & pencabutan verifikasi kredensial dokter (STR/SIP)
-- Kelola master spesialisasi dokter
-- Laporan keuangan, verifikasi bukti transfer, & cetak laporan transaksi
-- Audit log aktivitas admin
+> This project was developed as part of a fifth-semester (SMT5) course assignment at Universitas Dian Nuswantoro.
 
 ---
 
-## 🐳 Menjalankan dengan Docker (Rekomendasi Tim)
+## ✨ Key Features
 
-Lingkungan pengembangan Docker telah dikonfigurasi agar seluruh anggota tim dapat menjalankan aplikasi tanpa perlu menginstal PHP, Composer, maupun MySQL/MariaDB secara manual di komputer host.
+### 👤 Patients
+- Account registration and complete profile management (allergies, medical history, blood type)
+- Doctor search and consultation booking based on practice schedules, with real-time specialization filters
+- Digital queue system with unique codes
+- Consultation payment with transfer-proof upload and printable invoices
+- Real-time chat with the doctor during consultation sessions (image and document attachments supported)
+- Consultation history, medical record details, and printable medical summaries
+- Digital e-prescriptions and medicine redemption
+- Family member (dependent) data management
+- Real-time notifications for booking and prescription status
+- Interactive Wellness page with daily reminders
 
-### Arsitektur Container
-- **`app` (`orionclinic-app`)**: PHP `8.2-apache-bookworm` dengan `DocumentRoot` pada `public/`, modul `rewrite` & `headers`, ekstensi PHP (`intl`, `mbstring`, `mysqli`, `pdo_mysql`, `gd`, `zip`, `opcache`), serta Composer `2.8`.
-- **`db` (`orionclinic-db`)**: `mariadb:10.11` (LTS) dengan *healthcheck* otomatis dan penyimpanan persisten menggunakan named volume `db_data`.
+### 🩺 Doctors
+- Dashboard summarizing today's schedule and patients
+- Daily practice schedule management, following clinic service hours of Monday to Friday, 08:00–17:00 WIB (Western Indonesian Time)
+- Appointment approval and rejection
+- Consultation chat room with file attachment previews
+- Clinical notes, vital signs, diagnoses, follow-up plans, and e-prescriptions
+- Complete history of patients previously treated, with printable medical summaries
+- Availability status toggle (Online / Offline)
 
-### Langkah-langkah Setup Awal
+### 💊 Pharmacy (Pharmacists)
+- Digital prescription intake dashboard from doctors
+- Medicine status flow: *Redeemed → Preparing → Ready → Completed*
+- Automatic patient notifications when medicine status changes
 
-**1. Instal Docker**
-Pastikan **Docker Engine** beserta **Docker Compose plugin** (Linux) atau **Docker Desktop** (Windows/macOS) sudah terpasang dan aktif:
+### 🛡️ Administrators
+- Clinic statistics dashboard (revenue, patient count, doctor count)
+- User account management for all roles with instant search filters
+- Doctor credential verification and revocation (STR/SIP, Indonesian medical registration and practice licenses)
+- Doctor specialization master data management
+- Financial reports, transfer-proof verification, and printable transaction reports
+- Admin activity audit log
+
+---
+
+## 🐳 Running with Docker (Recommended for the Team)
+
+The Docker development environment is configured so every team member can run the application without manually installing PHP, Composer, or MySQL/MariaDB on the host machine.
+
+### Container Architecture
+- **`app` (`orionclinic-app`)**: PHP `8.2-apache-bookworm` with `DocumentRoot` on `public/`, `rewrite` and `headers` modules, PHP extensions (`intl`, `mbstring`, `mysqli`, `pdo_mysql`, `gd`, `zip`, `opcache`), and Composer `2.8`.
+- **`db` (`orionclinic-db`)**: `mariadb:10.11` (LTS) with an automatic healthcheck and persistent storage on the `db_data` named volume.
+
+### Initial Setup Steps
+
+**1. Install Docker**
+Make sure **Docker Engine** with the **Docker Compose plugin** (Linux) or **Docker Desktop** (Windows/macOS) is installed and running:
 ```bash
 docker --version
 docker compose version
 ```
 
-**2. Clone Repository**
+**2. Clone the Repository**
 ```bash
 git clone https://github.com/masjoncpp/Orion-Clinic-dev.git
 cd Orion-Clinic-dev
 ```
 
-**3. Salin File Konfigurasi Environment**
-Salin template `.env.example` menjadi `.env`:
+**3. Copy the Environment Configuration File**
+Copy the `.env.example` template to `.env`:
 ```bash
 cp .env.example .env
 ```
 
-**4. Isi Kredensial Database pada `.env` (Wajib)**
-File compose mewajibkan kredensial database datang dari `.env` dan akan menolak berjalan bila kosong. Isi dua baris berikut dengan kata sandi lokal pilihan Anda sendiri, lalu jangan pernah meng-commit file `.env` ke Git:
+**4. Fill in the Database Credentials in `.env` (Required)**
+The compose files require database credentials to come from `.env` and will refuse to start while they are empty. Fill in the two lines below with local passwords of your own choosing, and never commit the `.env` file to Git:
 
 ```bash
-DB_PASSWORD=isi-kata-sandi-lokal-anda
-DB_ROOT_PASSWORD=isi-kata-sandi-root-lokal-anda
+DB_PASSWORD=your-local-password-here
+DB_ROOT_PASSWORD=your-local-root-password-here
 ```
 
-Konfigurasi lain pada `.env` hasil salinan `.env.example` sudah siap pakai untuk Docker:
-- Aplikasi berjalan di port host `APP_PORT=8080`.
-- Koneksi aplikasi ke database menggunakan hostname internal service Docker `DB_HOST=db` pada port `3306`.
-- Port database ke host hanya di-bind ke `127.0.0.1:3307` (`DB_FORWARD_PORT=3307`) agar aman dan tidak bentrok apabila di komputer Anda sudah terinstal MySQL/MariaDB lokal di port `3306`.
+The remaining settings in the copied `.env` are ready to use with Docker:
+- The application runs on host port `APP_PORT=8080`.
+- The application connects to the database through the internal Docker service hostname `DB_HOST=db` on port `3306`.
+- The database port is bound to the host only at `127.0.0.1:3307` (`DB_FORWARD_PORT=3307`), keeping it safe and avoiding conflicts with any local MySQL/MariaDB already using port `3306`.
 
-**5. Jalankan Aplikasi dengan Satu Perintah Utama**
+**5. Start the Application with One Main Command**
 ```bash
 docker compose up -d --build
 ```
-Docker akan membangun image `app`, mengunduh `mariadb:10.11`, menginisialisasi database awal, menunggu healthcheck database berstatus `healthy`, lalu menyalakan web server Apache.
+Docker builds the `app` image, downloads `mariadb:10.11`, initializes the initial database, waits for the database healthcheck to report `healthy`, and then starts the Apache web server.
 
-**6. Jalankan Migration Terbaru**
-File inisialisasi `orionclinic.sql` memuat skema awal, sedangkan migration yang lebih baru, yaitu snapshot harga obat, catatan verifikasi pembayaran, dan tabel token reset kata sandi, diterapkan lewat migration CodeIgniter. Jalankan perintah berikut satu kali sesudah container menyala:
+**6. Run the Latest Migrations**
+The `orionclinic.sql` initialization file contains the initial schema, while newer migrations, namely the medicine price snapshot, the payment verification note, and the password-reset token table, are applied through CodeIgniter migrations. Run the following command once after the containers are up:
 
 ```bash
 docker compose exec app php spark migrate
 ```
 
-**7. Akses Aplikasi**
-Buka browser dan kunjungi:
+**7. Access the Application**
+Open your browser and visit:
 👉 **[http://localhost:8080](http://localhost:8080)**
 
 ---
 
-### 🔍 Memeriksa Status & Log Container
+### 🔍 Checking Container Status and Logs
 
-Periksa apakah kedua service (`app` dan `db`) berjalan dan berstatus `healthy`:
+Check that both services (`app` and `db`) are running and `healthy`:
 ```bash
 docker compose ps
 ```
 
-Melihat log aktivitas secara *real-time*:
+View activity logs in real time:
 ```bash
-# Semua service
+# All services
 docker compose logs -f
 
-# Hanya service aplikasi atau database
+# Application or database service only
 docker compose logs -f app
 docker compose logs -f db
 ```
 
 ---
 
-### 🗄️ Strategi Inisialisasi Database, Migration & Seeder
+### 🗄️ Database Initialization, Migration, and Seeder Strategy
 
-Proyek ini menggunakan strategi inisialisasi otomatis yang aman dan bebas konflik:
-1. **Inisialisasi Otomatis Pertama Kali**:
-   Saat volume `db_data` masih kosong (pertama kali `docker compose up` dijalankan), container `db` (`mariadb:10.11`) secara otomatis mengeksekusi file [`orionclinic.sql`](orionclinic.sql) melalui `/docker-entrypoint-initdb.d/01-orionclinic.sql`.
-2. **Sinkron dengan CI4 Migration**:
-   File `orionclinic.sql` hanya berisi skema tabel dan data *dummy* khusus pengembangan (tanpa data pasien asli) serta sudah mencatat riwayat versi ke tabel `migrations`. Dengan demikian, menjalankan `php spark migrate` setelahnya bersifat **idempotent** (tidak akan membuat tabel duplikat atau error).
-3. **Menjalankan Migration & Seeder secara Manual**:
-   Apabila ada file migration baru yang ditambahkan oleh anggota tim, jalankan perintah berikut dari dalam container:
+This project uses a safe, conflict-free automatic initialization strategy:
+1. **Automatic First-Time Initialization**:
+   While the `db_data` volume is still empty (the first time `docker compose up` runs), the `db` container (`mariadb:10.11`) automatically executes the [`orionclinic.sql`](orionclinic.sql) file through `/docker-entrypoint-initdb.d/01-orionclinic.sql`.
+2. **In Sync with CI4 Migrations**:
+   The `orionclinic.sql` file contains only the table schema and development dummy data (no real patient data) and already records its version history in the `migrations` table. Running `php spark migrate` afterwards is therefore **idempotent** (it will not create duplicate tables or errors).
+3. **Running Migrations and Seeders Manually**:
+   When a team member adds a new migration file, run the following command from inside the container:
    ```bash
    docker compose exec app php spark migrate
    ```
-   Untuk menjalankan ulang *seeder* pengembangan (`TelemedicineSeeder` sudah dilengkapi pengecekan duplikasi data):
+   To re-run the development seeder (`TelemedicineSeeder` already includes duplicate-data checks):
    ```bash
    docker compose exec app php spark db:seed TelemedicineSeeder
    ```
 
 ---
 
-### 🛠️ Perintah Operasional Harian (CLI, Stop, Rebuild, Reset)
+### 🛠️ Daily Operational Commands (CLI, Stop, Rebuild, Reset)
 
-**Menjalankan Perintah CLI CodeIgniter (`spark`) & Unit Test (`phpunit`) di Container:**
+**Running CodeIgniter CLI Commands (`spark`) and Unit Tests (`phpunit`) in the Container:**
 ```bash
-# Melihat daftar route
+# List all routes
 docker compose exec app php spark routes
 
-# Memeriksa status migrasi
+# Check migration status
 docker compose exec app php spark migrate:status
 
-# Menjalankan automated testing (PHPUnit)
+# Run automated tests (PHPUnit)
 docker compose exec app vendor/bin/phpunit --no-coverage
 ```
 
-**Menghentikan Container Tanpa Menghapus Data Database:**
+**Stopping Containers Without Deleting Database Data:**
 ```bash
 docker compose down
 ```
-*(Data pada named volume `db_data` tetap tersimpan dengan aman saat Anda menyalakan kembali dengan `docker compose up -d`).*
+*(Data on the `db_data` named volume remains safely stored when you start again with `docker compose up -d`).*
 
-**Rebuild Aplikasi Setelah Perubahan Dependency (`composer.json` / `composer.lock`):**
+**Rebuilding the Application After Dependency Changes (`composer.json` / `composer.lock`):**
 ```bash
 docker compose up -d --build app
 ```
 
-**Reset Database Secara Eksplisit (⚠️ PERINGATAN KEHILANGAN DATA):**
+**Resetting the Database Explicitly (⚠️ DATA LOSS WARNING):**
 > [!CAUTION]
-> Perintah di bawah ini akan **menghapus seluruh volume container (`db_data` dan `vendor_data`)** beserta seluruh perubahan data di dalam database Docker. Gunakan hanya jika Anda ingin mengembalikan database ke kondisi awal dari `orionclinic.sql`.
+> The commands below will **delete all container volumes (`db_data` and `vendor_data`)** along with every data change in the Docker database. Use them only when you want to return the database to its initial state from `orionclinic.sql`.
 
 ```bash
 docker compose down -v
@@ -201,33 +205,33 @@ docker compose up -d --build
 
 ### 🩺 Troubleshooting
 
-1. **Port Bentrok (`Bind for 0.0.0.0:8080 failed: port is already allocated`)**
-   - **Penyebab**: Port `8080` (atau `3307` untuk forward port DB) sedang dipakai aplikasi lain di host.
-   - **Solusi**: Ubah nilai `APP_PORT=8081` (dan `APP_BASE_URL='http://localhost:8081/'`) atau `DB_FORWARD_PORT=3308` di dalam file `.env`, lalu jalankan `docker compose up -d`.
-2. **Database Belum Siap / Koneksi Ditolak Saat Startup**
-   - **Penyebab**: MariaDB sedang menjalankan proses inisialisasi awal pada volume baru.
-   - **Solusi**: Service `app` sudah diatur menggunakan `depends_on: condition: service_healthy`. Periksa progres inisialisasi dengan `docker compose logs -f db` hingga muncul pesan `mariadbd: ready for connections`.
-3. **Masalah Permission pada Direktori `writable/` atau `public/uploads/`**
-   - **Penyebab**: Kepemilikan file pada *bind mount* berubah di host Linux.
-   - **Solusi**: Skrip entrypoint container otomatis mengatur permission `writable/` dan `public/uploads/` saat startup. Anda juga dapat memperbaikinya kapan saja dengan:
+1. **Port Conflict (`Bind for 0.0.0.0:8080 failed: port is already allocated`)**
+   - **Cause**: Port `8080` (or `3307` for the database forward port) is already used by another application on the host.
+   - **Solution**: Change `APP_PORT=8081` (and `APP_BASE_URL='http://localhost:8081/'`) or `DB_FORWARD_PORT=3308` in the `.env` file, then run `docker compose up -d`.
+2. **Database Not Ready / Connection Refused at Startup**
+   - **Cause**: MariaDB is running its initial setup on a new volume.
+   - **Solution**: The `app` service is already configured with `depends_on: condition: service_healthy`. Follow the initialization progress with `docker compose logs -f db` until the `mariadbd: ready for connections` message appears.
+3. **Permission Problems on the `writable/` or `public/uploads/` Directories**
+   - **Cause**: File ownership on the bind mount changed on the Linux host.
+   - **Solution**: The container entrypoint script automatically sets permissions on `writable/` and `public/uploads/` at startup. You can also fix them at any time with:
      ```bash
      docker compose exec app chown -R www-data:www-data /var/www/html/writable /var/www/html/public/uploads
      docker compose exec app chmod -R 775 /var/www/html/writable /var/www/html/public/uploads
      ```
-4. **Konfigurasi `.env` Tidak Terbaca atau Menggunakan `localhost`**
-   - **Penyebab**: File `.env` lama memiliki `database.default.hostname = localhost` (di dalam Docker, `localhost` mengacu pada container `app` itu sendiri, bukan container `db`).
-   - **Solusi**: Pastikan `DB_HOST=db` dan `database.default.hostname = db` di file `.env`. Variabel environment pada `compose.yaml` juga secara otomatis memprioritaskan `DB_HOST` (`db`) di dalam container.
+4. **`.env` Configuration Not Read or Using `localhost`**
+   - **Cause**: An old `.env` file has `database.default.hostname = localhost` (inside Docker, `localhost` refers to the `app` container itself, not the `db` container).
+   - **Solution**: Make sure `DB_HOST=db` and `database.default.hostname = db` are set in the `.env` file. The environment variables in `compose.yaml` also automatically prioritize `DB_HOST` (`db`) inside the container.
 
 ---
 
-## 🧪 Pengujian
+## 🧪 Testing
 
-Proyek ini dilengkapi pengujian otomatis dan bukti pengujian browser:
+This project includes automated tests and browser testing evidence:
 
-- **PHPUnit**: 60 tes (530 assertions) mencakup alur autentikasi, booking, pembayaran dan verifikasinya, konsultasi, resep, isolasi data antar-pengguna, serta reset kata sandi.
-- **Browser E2E**: 47 tangkapan layar bukti pengujian alur pengguna pada folder `tests/browser-evidence/`, dari halaman utama sampai antrean farmasi dan tampilan mobile 390px.
+- **PHPUnit**: 60 tests (530 assertions) covering authentication flows, booking, payment and its verification, consultations, prescriptions, data isolation between users, and password reset.
+- **Browser E2E**: 47 screenshot evidence files of user-flow testing in the `tests/browser-evidence/` folder, from the landing page to the pharmacy queue and the 390px mobile layout.
 
-Menjalankan seluruh tes:
+Run the full test suite:
 
 ```bash
 docker compose exec app vendor/bin/phpunit --no-coverage
@@ -235,9 +239,9 @@ docker compose exec app vendor/bin/phpunit --no-coverage
 
 ---
 
-## 🏗️ Arsitektur Database
+## 🏗️ Database Architecture
 
-Sistem menggunakan **16 tabel aplikasi** yang saling berelasi, ditambah tabel `migrations` bawaan CodeIgniter:
+The system uses **16 application tables** with defined relationships, plus CodeIgniter's built-in `migrations` table:
 
 ```
 users ──┬── patients ──── appointments ──── consultations ──┬── prescriptions ──── prescription_items
@@ -250,73 +254,73 @@ users ──┬── patients ──── appointments ──── consultati
         ├── password_resets
         └── audit_logs
 
-specializations (Master Spesialisasi)
+specializations (Specialization Master Data)
 ```
 
-Skema lengkap setiap tabel dapat dilihat dari file migration di folder `app/Database/Migrations/`.
+The complete schema of every table can be found in the migration files under `app/Database/Migrations/`.
 
 ---
 
-## 📁 Struktur Proyek
+## 📁 Project Structure
 
 ```
 Orion-Clinic-dev/
 ├── app/
-│   ├── Config/            # Konfigurasi framework (Routes, Database, Filters)
-│   ├── Constants/         # Konstanta aplikasi (SVG Icons)
-│   ├── Controllers/       # Controller utama (Auth, Patient, Doctor, Admin, Pharmacy, Chat)
+│   ├── Config/            # Framework configuration (Routes, Database, Filters)
+│   ├── Constants/         # Application constants (SVG Icons)
+│   ├── Controllers/       # Main controllers (Auth, Patient, Doctor, Admin, Pharmacy, Chat)
 │   ├── Database/
-│   │   ├── Migrations/    # File migrasi skema database
-│   │   └── Seeds/         # Seeder data awal (TelemedicineSeeder)
-│   ├── Filters/           # Auth & Role middleware
-│   ├── Helpers/           # Helper kustom (icon_helper)
-│   ├── Models/            # 16 model CodeIgniter 4
+│   │   ├── Migrations/    # Database schema migration files
+│   │   └── Seeds/         # Initial data seeder (TelemedicineSeeder)
+│   ├── Filters/           # Auth and role middleware
+│   ├── Helpers/           # Custom helpers (icon_helper)
+│   ├── Models/            # 16 CodeIgniter 4 models
 │   └── Views/
-│       ├── admin/         # Panel manajemen administrator
-│       ├── auth/          # Login & register
-│       ├── components/    # Sidebar & navigasi responsif
-│       ├── doctor/        # Panel konsultasi & jadwal dokter
-│       ├── layouts/       # Template utama
-│       ├── patient/       # Panel reservasi & riwayat pasien
-│       └── pharmacy/      # Panel penebusan resep farmasi
-├── public/                # Document root Apache (index.php, .htaccess, assets, CSS, JS)
-├── tests/                 # Pengujian otomatis PHPUnit
-├── Dockerfile             # Definisi image PHP 8.2 + Apache untuk aplikasi
-├── compose.yaml           # Orkestrasi multi-container (app + MariaDB 10.11)
-├── .dockerignore          # Aturan eksklusi build context Docker
-├── .env.example           # Template konfigurasi environment aman
-├── orionclinic.sql        # Skema database & data awal pengembangan
-└── database-schema.puml   # Diagram ER (PlantUML)
+│       ├── admin/         # Administrator management panel
+│       ├── auth/          # Login and registration
+│       ├── components/    # Sidebar and responsive navigation
+│       ├── doctor/        # Doctor consultation panel and schedules
+│       ├── layouts/       # Main templates
+│       ├── patient/       # Patient booking panel and history
+│       └── pharmacy/      # Pharmacy prescription redemption panel
+├── public/                # Apache document root (index.php, .htaccess, assets, CSS, JS)
+├── tests/                 # PHPUnit automated tests
+├── Dockerfile             # PHP 8.2 + Apache image definition for the application
+├── compose.yaml           # Multi-container orchestration (app + MariaDB 10.11)
+├── .dockerignore          # Docker build context exclusion rules
+├── .env.example           # Safe environment configuration template
+├── orionclinic.sql        # Database schema and initial development data
+└── LICENSE                # MIT License
 ```
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Layer | Teknologi |
+| Layer | Technology |
 | :--- | :--- |
 | **Backend** | PHP 8.2, CodeIgniter 4.7 |
-| **Frontend** | Tailwind CSS 3.4 (terkompilasi lokal), jQuery 3.7, SweetAlert2 |
-| **Database** | MariaDB 10.11 LTS / MySQL dengan Foreign Key Constraints |
+| **Frontend** | Tailwind CSS 3.4 (locally compiled), jQuery 3.7, SweetAlert2 |
+| **Database** | MariaDB 10.11 LTS / MySQL with Foreign Key Constraints |
 | **Container** | Docker & Docker Compose (`php:8.2-apache-bookworm`, `mariadb:10.11`) |
-| **Font & Icon** | Plus Jakarta Sans (Google Fonts) & Custom Inline SVG Icon System |
+| **Fonts & Icons** | Plus Jakarta Sans (Google Fonts) & Custom Inline SVG Icon System |
 
 ---
 
-## 👥 Tim Pengembang
+## 👥 Development Team
 
-| Nama | Peran |
+| Name | Role |
 | :--- | :--- |
-| Nayyara Rauf Ghani Al Khayri | Ketua Tim, Modul Pasien |
-| M. Jottie Ramadhan Putu Sigit | Fondasi dan Autentikasi, Arsitektur MVC, Docker dan Rilis |
-| Yola Enova Sabilla | Modul Dokter, UI/UX, Pengujian Manual |
-| Najwa Handaria Suparna | Modul Farmasi dan Admin, Dokumentasi |
-| Chandra Andika Putra | Basis Data dan ERD, Modul Chat, Pengujian Otomatis |
+| Nayyara Rauf Ghani Al Khayri | Team Lead, Patient Module |
+| M. Jottie Ramadhan Putu Sigit | Foundation and Authentication, MVC Architecture, Docker and Releases |
+| Yola Enova Sabilla | Doctor Module, UI/UX, Manual Testing |
+| Najwa Handaria Suparna | Pharmacy and Admin Modules, Documentation |
+| Chandra Andika Putra | Database and ERD, Chat Module, Automated Testing |
 
 > **Universitas Dian Nuswantoro** — Semarang, 2026
 
 ---
 
-## 📄 Lisensi
+## 📄 License
 
-Proyek ini dilisensikan di bawah [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE).
