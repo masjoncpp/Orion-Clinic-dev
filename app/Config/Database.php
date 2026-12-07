@@ -27,7 +27,7 @@ class Database extends Config
     public array $default = [
         'DSN'          => '',
         'hostname'     => 'localhost',
-        'username'     => 'root',
+        'username'     => '',
         'password'     => '',
         'database'     => 'orionclinic',
         'DBDriver'     => 'MySQLi',
@@ -165,8 +165,8 @@ class Database extends Config
     public array $tests = [
         'DSN'         => '',
         'hostname'    => 'localhost',
-        'username'    => 'orionclinic',
-        'password'    => 'localorion',
+        'username'    => '',
+        'password'    => '',
         'database'    => 'orionclinic',
         'DBDriver'    => 'MySQLi',
         'DBPrefix'    => 'db_',  // Needed to ensure we're working correctly with prefixes live. DO NOT REMOVE FOR CI DEVS
