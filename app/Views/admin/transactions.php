@@ -364,16 +364,11 @@ document.addEventListener('DOMContentLoaded', function() {
     let pendingForm = null;
     let isApproveAction = true;
     let lastFocused = null;
-    let releaseTrap = null;
 
     function closeTxModal() {
         if (!modal) return;
         modal.classList.add('hidden');
         document.body.style.overflow = '';
-        if (typeof releaseTrap === 'function') {
-            releaseTrap();
-            releaseTrap = null;
-        }
         pendingForm = null;
         if (lastFocused && typeof lastFocused.focus === 'function') {
             lastFocused.focus();
@@ -413,10 +408,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
         modal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
-        if (typeof window.orionTrapFocus === 'function' && modalPanel) {
-            releaseTrap = window.orionTrapFocus(modalPanel);
+        if (reasonInput) {
+            reasonInput.focus();
         }
-        reasonInput.focus();
     }
 
     document.querySelectorAll('.btn-verify-tx').forEach(btn => {
@@ -433,8 +427,12 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-            closeTxModal();
+        if (modal && !modal.classList.contains('hidden')) {
+            if (e.key === 'Escape') {
+                closeTxModal();
+            } else if (typeof window.orionTrapFocus === 'function' && modalPanel) {
+                window.orionTrapFocus(modalPanel, e);
+            }
         }
     });
 

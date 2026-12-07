@@ -3,7 +3,7 @@
     'use strict';
 
     window.orionTrapFocus = function (container, event) {
-        if (event.key !== 'Tab' || !container) return;
+        if (!event || event.key !== 'Tab' || !container) return;
         var focusable = container.querySelectorAll(
             'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
         );
